@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Three cases to choose from</title>
+<meta name="claude:search" content="A proposal for an original online escape and murder mystery game for three players on a call. It pitches three plots as vintage travel posters (a snowbound hotel, an opera heard by telephone, an eclipse expedition), compares them, and includes a playable sample puzzle with three separate views. It also covers the format, the test run and hosting.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a20);--ink:light-dark(#10242c,#e9f1f0);--soft:light-dark(#4a5d64,#a9bcc0);--line:light-dark(#c9d5d6,#2b434b);--panel:light-dark(#eef5f3,#122932);--red:light-dark(#cf2a1d,#ff6a58);--teal:#0f4654;--wine:#8a0e2f;--sun:#f6b92c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Alegreya Sans","Gill Sans",Calibri,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Josefin Sans","Gill Sans",Futura,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+body,button{font-variant-numeric:lining-nums}.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:start}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:5px}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+.lead{font-size:20px;line-height:1.45}
+.top{display:grid;gap:26px}
+.posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px)}
+.posters a{display:block;text-decoration:none}.posters svg{display:block;width:100%;height:auto;box-shadow:0 8px 22px #0004}
+nav{display:flex;gap:8px 20px;overflow-x:auto;padding:14px max(5vw,16px);border-block:1px solid var(--line)}nav a{flex:none;padding:8px 0;font-weight:500}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 32px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 48px}
+.case{color:#fff}.case h2{margin-bottom:12px}.case .three{margin:26px 0;padding:20px 0;border-block:1px solid #fff5}
+#hotel{background:var(--teal)}#opera{background:var(--wine)}#eclipse{background:var(--sun);color:#1c1a10}#eclipse .three{border-color:#0004}
+.small{font-size:15px}.soft{color:var(--soft)}
+.bars{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center;margin-top:7px}
+.track{height:20px;background:var(--panel)}.track i{display:block;height:100%}
+.pane{background:var(--panel);padding:clamp(16px,3vw,30px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{font:500 16px/1.2 "Alegreya Sans","Gill Sans",sans-serif;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-selected=true],button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#5a2f1c;padding:16px;max-width:520px}
+.dial{background:#f7efdc;color:#2a1a10;text-align:center;padding:8px 4px;font-weight:700}.dial svg{display:block;width:100%;max-width:74px;margin:0 auto}
+.wire{background:#f2dfa7;color:#2a2210;padding:18px;max-width:520px;font:700 19px/1.7 "Courier New",monospace;box-shadow:0 2px 6px #0003}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+.code{max-width:520px;margin-top:16px}.code td{padding-block:4px}
+#say{min-height:28px;margin:14px 0 6px;font-weight:700}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:10px 0;font-weight:500}
+.night{display:grid;gap:3px;grid-template-columns:45fr 45fr 45fr 15fr;margin:20px 0}
+.night div{padding:14px;color:#fff}.night b{display:block}
+.pick{background:var(--teal);color:#fff}
+@media(max-width:820px){.two,.play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}.night{grid-template-columns:minmax(0,1fr)}
+.posters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 14px}.posters a{flex:0 0 66vw;scroll-snap-align:center}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:700}}
+</style></head><body>
+
+<header class="band"><div class="in top">
+<div><h1>Three cases to choose from</h1>
+<p class="lead" style="margin-top:14px">An original murder mystery for three players, each at their own computer, talking on a call. It is feasible, it can be free to run, and it can be as hard as <i>Dead Man on the Orient Express</i>. I would pick the hotel. Culprits and twists are left out of this page.</p></div>
+<div class="posters">
+<a href="#hotel"><svg viewBox="0 0 300 430" role="img" aria-label="Poster: a grand hotel under snowy mountains at night, one window lit red">
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2f3c"/><stop offset="1" stop-color="#2b8290"/></linearGradient></defs>
+<rect width="300" height="430" fill="url(#a)"/><circle cx="236" cy="62" r="25" fill="#f4f7ea"/>
+<path d="M0 190 Q40 150 74 118 Q96 96 112 128 L150 166 Q190 96 214 104 Q240 120 300 186 V330 H0Z" fill="#69a9b0"/>
+<path d="M0 236 Q60 180 104 146 Q120 134 136 156 Q190 214 300 246 V340 H0Z" fill="#e6f3f1"/><path d="M118 142 Q130 142 136 156 Q190 214 300 246 V340 H176 Q150 220 118 142Z" fill="#a9cdd0"/>
+<path d="M62 206 L78 180 H222 L238 206Z" fill="#17353f"/><path d="M56 206 L74 158 L92 206Z M208 206 L226 158 L244 206Z" fill="#0c252d"/>
+<rect x="60" y="204" width="180" height="104" fill="#f3e3cf"/><rect x="172" y="204" width="68" height="104" fill="#d3bca3"/>
+<g id="w" fill="#24505b"></g><rect x="138" y="280" width="24" height="28" rx="12" fill="#5a2f1c"/>
+<path d="M0 306 Q80 288 150 304 T300 298 V430 H0Z" fill="#f5fbfa"/><path d="M0 330 Q90 308 170 326 T300 318 V430 H0Z" fill="#cde3e3"/>
+<path d="M-4 352 L112 306" stroke="#17353f" stroke-width="4"/><g transform="rotate(-21.600 34 330)"><rect x="12" y="314" width="46" height="21" fill="#d8321f"/><rect x="17" y="318" width="9" height="8" fill="#ffe9c4"/><rect x="30" y="318" width="9" height="8" fill="#ffe9c4"/><rect x="43" y="318" width="9" height="8" fill="#ffe9c4"/><path d="M10 314 Q34 304 60 314Z" fill="#fff"/></g>
+<text x="150" y="376" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#0f3541">The Dead Man</text><text x="150" y="405" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#0f3541">Rang Twice</text></svg></a>
+<a href="#opera"><svg viewBox="0 0 300 430" role="img" aria-label="Poster: an old telephone earpiece hanging in a spotlight between crimson stage curtains">
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7cf"/><stop offset="1" stop-color="#f3a58d"/></linearGradient><linearGradient id="b2" x1="0" x2="1"><stop offset="0" stop-color="#3a3130"/><stop offset=".35" stop-color="#8d7d77"/><stop offset="1" stop-color="#1d1716"/></linearGradient></defs>
+<rect width="300" height="430" fill="#3d0616"/><path d="M128 0 H172 L252 340 H48Z" fill="url(#b)"/><ellipse cx="150" cy="332" rx="106" ry="20" fill="#ffd7bd"/>
+<path d="M150 0 C150 60 172 80 156 122" fill="none" stroke="#2a1512" stroke-width="5"/>
+<ellipse cx="158" cy="334" rx="46" ry="8" fill="#c9705c"/>
+<path d="M142 120 H170 L176 214 H136Z" fill="url(#b2)"/><path d="M136 212 H176 L204 262 H108Z" fill="url(#b2)"/><ellipse cx="156" cy="262" rx="48" ry="13" fill="#17100f"/><ellipse cx="156" cy="261" rx="34" ry="8" fill="#5a4a46"/><rect x="134" y="206" width="44" height="9" fill="#e0a93a"/>
+<path d="M0 0 H146 C132 96 104 168 40 214 C52 270 44 310 30 344 H0Z" fill="#b3123a"/><path d="M300 0 H154 C168 96 196 168 260 214 C248 270 256 310 270 344 H300Z" fill="#8f0d2d"/>
+<path d="M34 0 C40 90 34 160 8 206 M70 0 C72 90 58 160 24 210 M108 0 C104 80 84 150 38 212" stroke="#7a0a27" stroke-width="7" fill="none"/><path d="M266 0 C260 90 266 160 292 206 M230 0 C228 90 242 160 276 210 M192 0 C196 80 216 150 262 212" stroke="#5f071d" stroke-width="7" fill="none"/>
+<path d="M4 206 Q26 224 48 206 L44 220 Q26 236 4 222Z M296 206 Q274 224 252 206 L256 220 Q274 236 296 222Z" fill="#e0a93a"/>
+<path d="M0 0 H300 V26 Q275 46 250 26 Q225 46 200 26 Q175 46 150 26 Q125 46 100 26 Q75 46 50 26 Q25 46 0 26Z" fill="#d11d49"/>
+<rect y="344" width="300" height="86" fill="#1d0a0f"/><text x="150" y="380" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#ffe7cf">Murder for</text><text x="150" y="409" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#ffe7cf">Fifty Centimes</text></svg></a>
+<a href="#eclipse"><svg viewBox="0 0 300 430" role="img" aria-label="Poster: a black sun with a white corona above an island camp with a telescope">
+<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef7b2d"/><stop offset="1" stop-color="#fbd560"/></linearGradient></defs>
+<rect width="300" height="430" fill="url(#c)"/><g id="cor" fill="#fff8e2"></g><circle cx="150" cy="122" r="58" fill="#fffdf4"/><circle cx="150" cy="122" r="51" fill="#14181a"/>
+<path d="M0 262 H300 V350 H0Z" fill="#1f7a78"/><path d="M0 276 Q40 270 80 276 T160 276 T240 276 T320 276 V282 H0Z M0 306 Q50 300 100 306 T200 306 T300 306 V312 H0Z" fill="#54a79c"/>
+<path d="M0 352 C30 296 90 276 160 282 C230 288 270 312 300 340 V430 H0Z" fill="#17403f"/><path d="M160 282 C230 288 270 312 300 340 V430 H214 C230 360 210 310 160 282Z" fill="#0d2a2b"/>
+<path d="M58 312 C54 270 62 236 76 208" stroke="#0d2a2b" stroke-width="7" fill="none"/><path d="M76 208 Q46 192 28 214 Q52 206 76 208 Q52 176 34 184 Q62 186 76 208 Q80 172 104 172 Q86 184 76 208 Q104 188 122 204 Q98 202 76 208 Q104 212 108 234 Q94 214 76 208Z" fill="#0d2a2b"/>
+<path d="M196 322 L218 280 L240 322Z" fill="#fff3d0"/><path d="M218 280 L240 322 H224Z" fill="#d9b978"/>
+<path d="M146 318 L156 282 L168 318" stroke="#f4e3b4" stroke-width="4" fill="none"/><path d="M130 290 L176 252 L184 262 L138 300Z" fill="#d8321f"/><path d="M174 248 L182 243 L193 257 L186 263Z" fill="#fff3d0"/>
+<text x="150" y="376" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#fbd560">Five Minutes</text><text x="150" y="405" text-anchor="middle" font-family="Josefin Sans,Futura,sans-serif" font-weight="700" font-size="26" fill="#fbd560">of Night</text></svg></a>
+</div></div></header>
+
+<nav aria-label="Sections"><a href="#answers">Short answers</a><a href="#hotel">Hotel</a><a href="#opera">Opera</a><a href="#eclipse">Eclipse</a><a href="#compare">Compare</a><a href="#try">Try a puzzle</a><a href="#format">Format</a><a href="#test">Test run</a><a href="#hosting">Hosting</a><a href="#choose">Your choice</a></nav>
+
+<section class="band" id="answers"><div class="in three">
+<div><h3>Is it feasible?</h3><p>Yes. Live sync for three browsers is ordinary web work, and free services cover it. The hard part is not the software. It is making puzzles that are difficult and still fair, so most of the effort goes there.</p></div>
+<div><h3>Would it be interesting?</h3><p>Yes, if each of you sees something different. A Room Escape Artist review of the boxed game says its <a href="https://roomescapeartist.com/2018/10/11/exit-the-game-dead-man-on-the-orient-express-review/">single booklet slows groups larger than two</a>. Online, that weakness goes away: three desks, three sets of evidence, one case.</p></div>
+<div><h3>Would it be challenging?</h3><p>The target is 4 out of 5, the <a href="https://www.strangeassembly.com/?p=9254">official level of Orient Express</a>. The designers of EXIT say their expert riddles are <a href="https://kulturgutspiel.de/panorama/zehn-jahre-exit-raetseln-mit-system/">not necessarily harder, just less guided</a>. That is the kind of hard I would aim for.</p></div>
+</div></section>
+
+<section class="band case" id="hotel"><div class="in">
+<div class="two"><div><h2>The Dead Man Rang Twice</h2>
+<p class="lead">January 1911. An avalanche has cut off the Grand Hotel Altenfels. In the morning the guest in room 214 is found dead behind a locked door. The house doctor is certain he died before midnight. The night log says he rang twice after that: at one o'clock for champagne, at two for the police.</p></div>
+<div><h3>Suspects</h3><p>The owner, who is three payments behind. The night porter, who swears by his log. The house doctor. A countess who has lived there for eleven years and never paid a bill. An English climber in brand-new boots. A saleswoman of telegraph code books. A professor who writes the same letter every day.</p></div></div>
+<div class="three"><div><h3>Front desk</h3><p>Guest ledger, key rack, registration cards, unpaid bills.</p></div><div><h3>Bell room</h3><p>The bell board, the room dials, the staff rota, the dumbwaiter.</p></div><div><h3>Telegraph office in the valley</h3><p>The only line out: telegrams, code books, timetables, answers from the police and the banks.</p></div></div>
+<div class="two"><div><h3>How the case runs</h3><ul><li>Act 1: rebuild the night. Who was where between eleven and two?</li><li>Act 2: the valley answers. Two guests are not who the ledger says they are.</li><li>Act 3: inside room 214, with the door, the dial and the bell wire.</li><li>Finale: name the killer, and explain who rang.</li></ul></div>
+<div><h3>True details it uses</h3><ul><li>Hotels shared a <a href="https://readingroo.ms/7/3/8/4/73849/73849-h/73849-h.htm">telegraph code</a>: <i>arab</i> meant a room with two beds, <i>gransera</i> an arrival after 7 pm.</li><li>Luxury hotels had the <a href="https://en.wikipedia.org/wiki/Teleseme">teleseme</a>, a dial that let guests point at a request. One of the choices was the police.</li><li>In a real case, <a href="https://www.cs.columbia.edu/~smb/papers/codebooks.pdf">one wrong letter in a coded telegram</a> cost a trader $20,000.</li></ul></div></div>
+<p style="margin-top:20px"><b>Weak point:</b> hotels are a familiar setting for mysteries. The bells and telegrams have to make it feel new.</p>
+</div></section>
+
+<section class="band case" id="opera"><div class="in">
+<div class="two"><div><h2>Murder for Fifty Centimes</h2>
+<p class="lead">Paris, 1898. On stage the tenor dies every night at the end of the third act. Tonight the applause goes on for four minutes before anyone notices that he is not getting up. The whole audience saw him fall silent. A subscriber listening by telephone across the city swears that he went on singing.</p></div>
+<div><h3>Suspects</h3><p>The understudy, who was ready very early. The soprano who held his hand. The conductor, who changed the tempo. The head machinist. The prompter, who had the best view and says he saw nothing. The director, who had just insured him. A critic whose review was already printed.</p></div></div>
+<div class="three"><div><h3>The auditorium</h3><p>Seating plan, opera glasses, tickets, programme, who could see what.</p></div><div><h3>Backstage</h3><p>Cue sheet, score, trapdoors, rigging weights, dressing rooms.</p></div><div><h3>The telephone salon</h3><p>Sound only. Left ear, right ear, footsteps, a wrong bar, a voice that should not be there.</p></div></div>
+<div class="two"><div><h3>How the case runs</h3><ul><li>Act 1: replay the evening from three places at once.</li><li>Act 2: what the ear heard and the eye did not see.</li><li>Act 3: under the stage, where the machinery runs.</li><li>Finale: place all seven suspects at the exact bar when he died.</li></ul></div>
+<div><h3>True details it uses</h3><ul><li>The <a href="https://en.wikipedia.org/wiki/Th%C3%A9%C3%A2trophone">théâtrophone</a> sent live opera down telephone lines in two channels, one for each ear.</li><li>From 1890, coin machines in cafés and hotels sold five minutes of it for fifty centimes. Hence the title.</li></ul><p style="margin-top:10px">The Phantom stays out of it. He is in too many games already.</p></div></div>
+<p style="margin-top:20px"><b>Weak point:</b> it depends on convincing sound, singing included, which is the hardest thing for me to produce well. All three of you would need headphones, and the call itself competes with the audio.</p>
+</div></section>
+
+<section class="band case" id="eclipse"><div class="in">
+<div class="two"><div><h2>Five Minutes of Night</h2>
+<p class="lead">1919. A scientific expedition waits on a remote island for a total eclipse. For five minutes the sun goes out. When the light returns, its leader is dead. Each of the six others was alone at an instrument in the dark, and each has a photographic plate to prove it. One of the plates is lying.</p></div>
+<div><h3>Suspects</h3><p>The deputy, who would inherit the discovery. The instrument maker. The photographer. The rival invited out of courtesy. The navigator who keeps the clocks. The patron's daughter, a better astronomer than her father lets anyone know.</p></div></div>
+<div class="three"><div><h3>The island camp</h3><p>Camp plan, instruments, plates, footprints, the weather log.</p></div><div><h3>The second camp overseas</h3><p>The same eclipse seen at another moment, with its own plates and clocks.</p></div><div><h3>The observatory at home</h3><p>Star charts, letters, cables, the expedition's accounts.</p></div></div>
+<div class="two"><div><h3>How the case runs</h3><ul><li>Act 1: learn to read a plate, a clock and a star field.</li><li>Act 2: line up two camps that saw the dark at different times.</li><li>Act 3: test six perfect alibis, second by second.</li><li>Finale: name the false plate, and how it was made.</li></ul></div>
+<div><h3>True details it uses</h3><ul><li>In 1919 <a href="https://en.wikipedia.org/wiki/Eddington_experiment">two teams</a>, on Príncipe and in Sobral, Brazil, photographed the eclipse to test Einstein.</li><li>In Sobral the <a href="https://arxiv.org/pdf/1907.10687">main lens lost focus</a>, and a borrowed smaller one was needed as well.</li><li>Astronomers cabled in a <a href="https://thecrimson.com/article/1906/3/6/new-telegraphic-code-in-observatory-pw">code that showed its own errors</a>.</li></ul></div></div>
+<p style="margin-top:20px"><b>Weak point:</b> it could feel like a science exam. No outside knowledge would be needed, but the characters must carry more of the drama.</p>
+</div></section>
+
+<section class="band" id="compare"><div class="in">
+<h2>The hotel is closest to what you love, the eclipse is the most original</h2>
+<p style="margin-top:12px">These scores, out of 5, are my own judgement. All three cases aim at the same difficulty.</p>
+<div class="bars" id="bars" style="margin-top:22px"></div>
+<p style="margin-top:26px">I also looked at an <a href="https://www.airships.net/hindenburg/interiors/">airship crossing</a> (too close to a train), a vanished lighthouse crew and a polar hut (EXIT has already used both settings), and a detective writers' club (too dependent on English wordplay).</p>
+</div></section>
+
+<section class="band" id="try" style="background:var(--panel)"><div class="in">
+<h2>Try a warm-up puzzle in the hotel</h2>
+<p style="margin-top:12px">In the game each of you would see only one of these three desks. Here you can switch between them. This is the easy kind that opens a game, well below the target level.</p>
+<p class="lead">Mr Holm booked by telegram, signed in this evening, and has rung the bell since. Nobody wrote down his room. Which one is it?</p>
+<div class="play"><div><div class="tabs" role="tablist" id="tabs"></div>
+<div id="desk" role="tabpanel" aria-live="polite"></div></div>
+<div><h3 style="margin-top:26px">Your answer</h3><div class="tabs" id="keys" style="margin-top:8px"></div>
+<p id="say" role="status"></p>
+<details><summary>Hint 1: do we have everything?</summary><p>Yes. You need all three desks, and nothing else.</p></details>
+<details><summary>Hint 2: the idea</summary><p>Each desk rules out rooms that the other two would accept. Start with what the telegram ordered.</p></details>
+<details><summary>Solution</summary><p>The telegram orders a room with two beds and a bath, arriving after 7 pm. The desk has four such rooms with the key handed out: 104, 211, 215 and 308. Only one of those has rung since the board was cleared: room 211.</p></details>
+<p class="small soft" style="margin-top:14px">I checked this one by program: with all three desks there is exactly one answer, and without any one desk four rooms remain. At full difficulty the telegram would arrive with a wrong letter, and you would have to notice.</p>
+</div></div></div></section>
+
+<section class="band" id="format"><div class="in">
+<h2>One evening, three acts, one accusation</h2>
+<p style="margin-top:12px">About two and a half hours with 10 to 12 puzzles. The game saves after every step, so you can stop after an act and continue another day.</p>
+<div class="night"><div style="background:#0f4654"><b>Act 1</b>45 minutes. An easy start, then you work in parallel.</div><div style="background:#1c6672"><b>Act 2</b>45 minutes. New places open, and you swap desks.</div><div style="background:#8a0e2f"><b>Act 3</b>45 minutes. The hardest puzzles need all three of you.</div><div style="background:#cf2a1d"><b>Verdict</b>15 minutes</div></div>
+<div class="two" style="margin-top:30px"><div><h3>How you play together</h3><ul>
+<li><b>Your desk</b> is private. You describe what you see, or put an item on the shared table.</li>
+<li><b>The table</b> is shared: evidence, notes, pins and drawing, live for everyone.</li>
+<li><b>The case file</b> records every fact you have found, so the finale tests reasoning and not memory.</li>
+<li><b>Voice</b> runs on Discord, WhatsApp or Zoom next to the game. Use laptops or tablets, not phones.</li>
+<li><b>If someone drops out</b>, they reopen the link and are back at their desk.</li></ul></div>
+<div><h3>How the puzzles split</h3><ul>
+<li><b>Circle:</b> your clue opens the next player's lock, and theirs opens the third's.</li>
+<li><b>Three layers:</b> a map, a legend and a time, one with each player.</li>
+<li><b>Two and one:</b> two assemble while one guides. The single role rotates.</li>
+<li><b>Conflicting witnesses:</b> each of you has a statement, and the contradiction is the clue.</li></ul>
+<p style="margin-top:10px">The two known traps in this kind of game are <a href="https://www.gamedeveloper.com/game-platforms/road-to-the-igf-total-mayhem-games-i-we-were-here-i-">one player waiting</a> and <a href="https://roomescapeartist.com/2020/05/08/enchambered-alone-together-hivemind-review/">describing screens instead of solving</a>. So nobody only passes on information for more than two or three minutes, and long tables can be shared.</p></div></div>
+<h3 style="margin-top:34px">What changes from the box to the browser</h3>
+<table class="stack"><thead><tr><th>In the box</th><th>Online</th></tr></thead><tbody>
+<tr><td>Decoder disk with three-digit codes</td><td>A shared disk with three rings. Each of you turns one.</td></tr>
+<tr><td>Answer cards</td><td>Three replies: wrong, right idea but not here, or correct.</td></tr>
+<tr><td>One booklet for everyone</td><td>Three desks with different evidence.</td></tr>
+<tr><td>Cutting, folding, tearing</td><td>One or two moments when the web page itself is the puzzle, clearly signposted. A printed sheet is optional.</td></tr>
+<tr><td>Three help cards per riddle</td><td>Three hints per puzzle, then the solution. The first says whether you have everything you need.</td></tr>
+<tr><td>Countdown</td><td>A quiet clock. In the box, time pressure makes players <a href="https://thelogicescapesme.com/?p=7903">miss story details</a> they need later.</td></tr>
+<tr><td>One accusation at the end</td><td>Each of you first seals a private accusation. Then you agree on one. The reveal shows who was right.</td></tr></tbody></table>
+<h3 style="margin-top:34px">How I keep it hard but fair</h3>
+<p>I write the solution first and the clues second. A program checks that every logical puzzle has exactly one answer, and that it cannot be solved without all three of you. Then separate AI solvers try it blind, each seeing one desk. This catches broken puzzles, but it cannot tell whether they are fun. For the two or three hardest ones, someone who will not play should try them.</p>
+</div></section>
+
+<section class="band" id="test" style="background:var(--panel)"><div class="in">
+<h2>Yes, do the test run first</h2>
+<div class="two" style="margin-top:14px"><div>
+<p>I would make it a prologue: a small, complete case in the world of the plot you choose, set some time before the murder. It has its own mystery and its own solution, so it spoils nothing. The code, the look and the rules you learn all carry over to the real game.</p>
+<p>Size: 30 to 45 minutes with four puzzles, one for each way of splitting, and a short verdict at the end.</p>
+<p>A puzzle can only be played once. That is why the test should not use puzzles from the real case.</p>
+<p>Before anyone else sees it, I would test the connection with three simulated players. Then you can check it yourself with a practice puzzle in three browser windows, without using up the prologue.</p></div>
+<div><h3>What it will tell us</h3><ul><li>Does the connection hold on your three computers and home networks?</li><li>Is anyone waiting or bored?</li><li>Is the level right? I would measure time and hints for each puzzle.</li><li>Which way of splitting do you enjoy most?</li></ul>
+<h3 style="margin-top:16px">What it cannot tell us</h3><p>Whether the big twist works, and whether two and a half hours is too long.</p></div></div>
+</div></section>
+
+<section class="band" id="hosting"><div class="in">
+<h2>GitHub Pages for the game, Firebase for the live link</h2>
+<div class="two" style="margin-top:14px"><div>
+<p>Now that the repository is public, GitHub Pages can serve the game <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">for free</a>. Pages only delivers files, so a second service has to keep your three screens in step. Firebase Realtime Database has a <a href="https://firebase.google.com/pricing">free plan</a> far above what you need, and it handles dropped connections well.</p>
+<p>Expected cost: nothing. I read the documentation for this but have not deployed anything yet. The test run will prove it.</p></div>
+<div><h3>What you would need to do</h3><ul><li>Create a free Firebase project with a Google account. I will write the exact steps.</li><li>Turn on Pages in the repository settings.</li><li>Rename the repository before you send anyone the link, because the game's address contains its name.</li></ul>
+<p style="margin-top:12px" class="small soft">The backup plan is Cloudflare Workers, which would do both jobs in one service. Because the repository is public, all art, music and text must be original or in the public domain, and the game should not use the EXIT name.</p></div></div>
+</div></section>
+
+<section class="band pick" id="choose"><div class="in two">
+<div><h2>Your choice</h2><p class="lead" style="margin-top:14px">I recommend The Dead Man Rang Twice. It is a classic closed circle like Orient Express, three separated investigators fit its story naturally, and it has the lowest production risk.</p></div>
+<div><h3>To start, I need two answers</h3><ul><li>Which plot: hotel, opera or eclipse?</li><li>Which language should the game be in? It affects every text and any wordplay.</li></ul><p style="margin-top:12px">Then I build the prologue, you review it, the three of you play it, and we adjust before the real case.</p><p>You can review the look, the texts and the pace without seeing any answers. The solutions will sit in one clearly marked folder. If you open it, you become the host of that case and no longer a player.</p></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let w='';for(let r=0;r<3;r++)for(let c=0;c<8;c++){const hot=r===1&&c===5;w+=`<rect x="${70+c*21}" y="${212+r*23}" width="12" height="15" fill="${hot?'#e5301c':'#24505b'}"/>`}
+$('w').innerHTML=w;
+let k='';for(let i=0;i<24;i++){const L=i%2?96:i%6===0?142:118;k+=`<path transform="rotate(${i*15} 150 122)" d="M141 122 Q146 ${122-L*.7} 150 ${122-L*.92} Q154 ${122-L*.7} 159 122Z"/>`}
+$('cor').innerHTML=k;
+
+const CASES=[['Hotel','light-dark(#0f4654,#3f93a5)'],['Opera','light-dark(#8a0e2f,#d8446c)'],['Eclipse','#f6b92c']];
+const SCORES=[['Closeness to Orient Express',[5,3,3]],['Freshness of the setting',[3,4,5]],['How well it uses three separate screens',[4,5,4]],['Production risk (lower is better)',[2,4,3]]];
+$('bars').innerHTML=SCORES.map(([n,s])=>`<div><h3>${n}</h3>${s.map((v,i)=>`<div class="bar"><span>${CASES[i][0]}, ${v}</span><div class="track"><i style="width:${v*20}%;background:${CASES[i][1]}"></i></div></div>`).join('')}</div>`).join('');
+
+/*SAMPLE*/
+const ROOMS=[[104,'two beds',1,1,0],[107,'two beds',0,1,1],[203,'double bed',1,1,1],[206,'two beds',1,0,0],[211,'two beds',1,1,1],[215,'two beds',1,1,0],[302,'single bed',1,1,1],[308,'two beds',1,1,0]]; // number, beds, bath, key out, bell
+const wire=r=>r[1]==='two beds'&&r[2]===1,key=r=>r[3]===1,bell=r=>r[4]===1;
+/*END*/
+const CODE=[['alba','room with a single bed'],['albaduo','room with a double bed'],['arab','room with two beds'],['abec','room with three beds'],['bat','with bath'],['sal','with private sitting room'],['sera','arriving noon to 7 pm'],['gransera','arriving 7 pm to midnight'],['pass','staying one night'],['stop','staying several days']];
+const dial=r=>`<div class="dial"><svg viewBox="0 0 60 44" aria-hidden="true"><path d="M6 40 A24 24 0 0 1 54 40Z" fill="#fff" stroke="#2a1a10" stroke-width="2"/><path d="M30 40 V20" stroke="#c0281a" stroke-width="4" stroke-linecap="round" transform="rotate(${r[4]?55:-55} 30 40)"/></svg>${r[0]}<br><span class="small" style="font-weight:400">${r[4]?'rang':'quiet'}</span></div>`;
+const DESKS=[
+['Front desk',()=>`<p>The house always gives exactly the room that was ordered. Mr Holm has signed in and has his key.</p><table style="max-width:560px"><thead><tr><th>Room</th><th>Beds</th><th>Bath</th><th>Key</th></tr></thead><tbody>${ROOMS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]?'yes':'no'}</td><td>${r[3]?'handed out':'on its hook'}</td></tr>`).join('')}</tbody></table>`],
+['Bell room',()=>`<p>A needle that has moved stays there until the board is cleared by hand. It was last cleared at 7&nbsp;pm.</p><div class="board">${ROOMS.map(dial).join('')}</div>`],
+['Telegraph office',()=>`<div class="wire">ARAB BAT GRANSERA PASS<br>HOLM</div><table class="code"><thead><tr><th>Code word</th><th>Meaning</th></tr></thead><tbody>${CODE.map(c=>`<tr><td><i>${c[0]}</i></td><td>${c[1]}</td></tr>`).join('')}</tbody></table>`]];
+let tab=0,ans=0;
+const draw=()=>{
+ $('tabs').innerHTML=DESKS.map((d,i)=>`<button role="tab" id="t${i}" data-t="${i}" aria-controls="desk" aria-selected="${i===tab}">${d[0]}</button>`).join('');
+ $('desk').innerHTML=DESKS[tab][1]();$('desk').setAttribute('aria-labelledby','t'+tab);
+ $('keys').innerHTML=ROOMS.map(r=>`<button data-r="${r[0]}" aria-pressed="${r[0]===ans}">${r[0]}</button>`).join('');
+ const r=ROOMS.find(x=>x[0]===ans),n=r?[wire,key,bell].filter(f=>f(r)).length:0;
+ $('say').textContent=!r?'':n===3?`Correct. Room ${ans} it is, and nobody opens when you knock.`:n===2?'Right idea, but one of the three desks says no.':'Wrong. More than one desk rules that room out.';
+};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;draw();$('t'+tab).focus()}});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ans=+b.dataset.r;draw();document.querySelector(`[data-r="${ans}"]`).focus()}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,ans}));
+const start=d=>{tab=d?.tab|0;ans=d?.ans|0;draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
