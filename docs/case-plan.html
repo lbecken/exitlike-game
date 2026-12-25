@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Dead Man Rang Twice — build plan</title>
+<meta name="claude:search" content="Build plan for an original three-player online mystery game set in a snowbound grand hotel in January 1911. It lists the three acts, the twelve locks, the new machinery to build, the testing method and the risks, without giving away any solution. A planning page for a cooperative escape-room-style game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Alegreya+Sans:wght@400;500;700&family=Patrick+Hand&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#0e3a46;--deep:#09262f;--ink:#17262b;--paper:#f7efdc;--cream:#eef6f4;--red:#e5402e;--brass:#c88a1c;--F:#2f8ea1;--B:#c2315a;--T:#c88a1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Josefin Sans",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}h3{font-size:21px}h4{font-size:18px}
+p{margin:10px 0}a{color:#9fdbe6}
+.in{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
+.band{padding:46px 0}.band.alt{background:var(--deep)}
+.hero{background:var(--deep);padding:0;overflow:hidden}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;padding:34px max(16px,3vw) 10px;max-width:1180px;margin:0 auto}
+.hero svg{display:block;width:100%;height:auto}
+.lead{font-size:20px;max-width:62ch}
+.kicker{font-family:"Josefin Sans",sans-serif;font-weight:700;letter-spacing:.06em;color:var(--brass);margin:0 0 8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 30px;margin-top:18px}
+.desk{border-top:4px solid;padding-top:10px}
+.desk.f{border-color:var(--F)}.desk.b{border-color:var(--B)}.desk.t{border-color:var(--T)}
+.act{margin-top:26px}
+.act>h3{color:var(--brass);font-size:24px}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:12px}
+.lock{background:var(--paper);color:var(--ink);padding:14px 16px}
+.lock h4{margin-bottom:4px}.lock p{margin:6px 0 0;font-size:16px}
+.tag{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag i{font-style:normal;font-size:13px;font-weight:700;padding:2px 8px;border-radius:2px;color:#fff}
+.tag .f{background:var(--F)}.tag .b{background:var(--B)}.tag .t{background:var(--T)}
+.tag em{font-style:normal;margin-left:auto;font-size:14px;color:#53666c}
+.steps{counter-reset:s;margin:16px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;display:grid;place-items:center;background:var(--red);color:#fff;font:700 18px "Josefin Sans",sans-serif;border-radius:50%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 36px}
+ul.plain{margin:10px 0;padding-left:20px}ul.plain li{margin:6px 0}
+.note{background:#ffffff14;border-left:4px solid var(--brass);padding:12px 16px;margin-top:20px}
+.warn{background:var(--red);color:#fff;padding:16px;margin-top:26px;font-weight:700}
+footer{padding:30px 0 60px;color:#9bb7bd;font-size:15px}
+@media(max-width:820px){.herogrid{grid-template-columns:minmax(0,1fr);padding-top:26px}}
+</style></head><body>
+
+<header class="hero"><div class="herogrid">
+<div>
+  <p class="kicker">Build plan, December 2026</p>
+  <h1>The Dead Man Rang Twice</h1>
+  <p class="lead">The full case for three players, after the prologue. One evening, three acts, twelve locks and an accusation with two questions. No solutions on this page, so you can read it and still play.</p>
+</div>
+<svg viewBox="0 0 560 420" role="img" aria-label="A hotel bell board at night: rows of little dials with room numbers, and one needle swung over to room 214">
+  <rect width="560" height="420" fill="#09262f"/>
+  <rect x="28" y="26" width="504" height="368" rx="6" fill="#5a2f1c"/>
+  <rect x="44" y="42" width="472" height="336" rx="3" fill="#6b3a22"/>
+  <g font-family="Josefin Sans, sans-serif">
+  <g>
+    <g transform="translate(78,86)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">203</text></g>
+    <g transform="translate(190,86)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">207</text></g>
+    <g transform="translate(302,86)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">210</text></g>
+    <g transform="translate(414,86)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">212</text></g>
+    <g transform="translate(78,230)"><circle r="34" fill="#fffaf0" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#c0281a" stroke-width="6" stroke-linecap="round" transform="rotate(54)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#ffd9a0">214</text></g>
+    <g transform="translate(190,230)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">216</text></g>
+    <g transform="translate(302,230)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">218</text></g>
+    <g transform="translate(414,230)"><circle r="34" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 14V-18" stroke="#39505a" stroke-width="5" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/><text y="54" text-anchor="middle" font-size="19" font-weight="700" fill="#f3e3cf">220</text></g>
+  </g>
+  <text x="280" y="356" text-anchor="middle" font-size="21" fill="#e9c88a" letter-spacing="2">SECOND FLOOR</text>
+  </g>
+</svg>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>What the evening looks like</h2>
+<p class="lead">The prologue was one small case with six locks. This is the real one: the same hotel three weeks later, the same three desks, and a death that two instruments describe in two different ways.</p>
+<div class="cols">
+  <div><h3>Three acts</h3><p>Act 1 rebuilds the night. Act 2 is the valley answering questions by wire. Act 3 goes into the locked room. Then the accusation.</p></div>
+  <div><h3>Twelve locks</h3><p>Four, four, four. Each one needs all three of you, and each one adds a line to the case file, so the finale tests reasoning and not memory.</p></div>
+  <div><h3>About two and a half hours</h3><p>Each act saves. You can play it in one evening or stop after an act and come back another day, at the same desks.</p></div>
+  <div><h3>Two questions at the end</h3><p>Who killed him, and who rang. Each of you seals both answers alone first, then the three of you must agree. One attempt.</p></div>
+</div>
+<div class="note"><p><b>The one thing you already know and the players will not:</b> nothing. You can read this page, play the prologue and still play the real case cold. Everything that would spoil it is in <code>SPOILERS/case.md</code>, which you should not open.</p></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>What sits on each desk</h2>
+<p>The same three posts as the prologue, with more on them. Roughly a third of the papers are new in each act.</p>
+<div class="cols">
+  <div class="desk f"><h3>Front desk</h3><p>The guest ledger and the registration cards in the guests' own handwriting, the key rack, the waiters' chits, the doctor's night notes, the unpaid bills and the plan of the second floor.</p></div>
+  <div class="desk b"><h3>Bell room</h3><p>The bell board, the call book that writes itself when nobody is there, the watchman's clock and disc, the dumbwaiter record, the boot and laundry lists, and the wires under the floor.</p></div>
+  <div class="desk t"><h3>Telegraph office, in the valley</h3><p>The only line out. Telegrams in and out, the hotel code book, the bank's replies, the station registers, the newspaper, and the record of every telephone call made from the house.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The twelve locks</h2>
+<p>What each one asks of you, with the desks that carry the weight and my guess at its difficulty out of five. The prologue sat between 2 and 4.</p>
+
+<div class="act"><h3>Act 1 · The night of the fourteenth</h3>
+<div class="locks">
+  <div class="lock"><h4>The last car down</h4><p>Work out who was in the house when the mountain was cut off, and from what hour. An easy start that puts the three of you in the habit of talking.</p><div class="tag"><i class="f">F</i><i class="t">T</i><em>2 of 5</em></div></div>
+  <div class="lock"><h4>The round book and the disc</h4><p>The night porter's two records of the same walk. You know both instruments from the prologue. This time they do not agree.</p><div class="tag"><i class="f">F</i><i class="b">B</i><i class="t">T</i><em>3 of 5</em></div></div>
+  <div class="lock"><h4>Supper, and who ate it</h4><p>Three records kept for three different reasons, reconciled into one table of the hour before midnight.</p><div class="tag"><i class="f">F</i><i class="b">B</i><i class="t">T</i><em>3 of 5</em></div></div>
+  <div class="lock"><h4>After midnight</h4><p>Read what the bell room wrote down while there was nobody in it, on a dial whose words were renewed since Christmas.</p><div class="tag"><i class="b">B</i><i class="f">F</i><em>3 of 5</em></div></div>
+</div></div>
+
+<div class="act"><h3>Act 2 · The valley answers</h3>
+<div class="locks">
+  <div class="lock"><h4>A word that is two words</h4><p>The bank replies in the commercial code, which joined two words into one to save money. Separate them and price what they say.</p><div class="tag"><i class="t">T</i><i class="f">F</i><i class="b">B</i><em>3 of 5</em></div></div>
+  <div class="lock"><h4>The letter he writes every day</h4><p>Seven copies of one letter, identical but for a word each. Put them in the right order and the differences say something.</p><div class="tag"><i class="f">F</i><i class="b">B</i><i class="t">T</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>What was torn up</h4><p>Somebody tore a message into strips. You put them back together on the shared table, with two strips missing.</p><div class="tag"><i class="b">B</i><i class="t">T</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>New boots</h4><p>A description comes up the wire. Four lists kept by people who had no idea they were describing anybody.</p><div class="tag"><i class="t">T</i><i class="b">B</i><i class="f">F</i><em>3 of 5</em></div></div>
+</div></div>
+
+<div class="act"><h3>Act 3 · Behind the locked door</h3>
+<div class="locks">
+  <div class="lock"><h4>The key that left its hook</h4><p>The door was locked and its key never moved. The rack, the hourly rounds and a careful count say otherwise.</p><div class="tag"><i class="f">F</i><i class="b">B</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>Under the floorboards</h4><p>The one moment where the web page itself is the puzzle. You lay one drawing over another until they fit.</p><div class="tag"><i class="b">B</i><i class="f">F</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>What the dial wrote</h4><p>The strip of paper does not only say when. Read it closely and it says a good deal more.</p><div class="tag"><i class="b">B</i><i class="t">T</i><i class="f">F</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>What is missing from his case</h4><p>A list of what a man like him carries, against what is actually in the room.</p><div class="tag"><i class="t">T</i><i class="f">F</i><i class="b">B</i><em>3 of 5</em></div></div>
+</div></div>
+
+<div class="act"><h3>The finale · Two names</h3>
+<div class="locks">
+  <div class="lock"><h4>Who killed him</h4><p>Seven statements. More than one person in this house is lying, and most of the lies have nothing to do with the death.</p><div class="tag"><i class="f">F</i><i class="b">B</i><i class="t">T</i><em>4 of 5</em></div></div>
+  <div class="lock"><h4>And who rang</h4><p>The second question cannot be guessed from the characters. It is only answerable from what you have collected.</p><div class="tag"><i class="f">F</i><i class="b">B</i><i class="t">T</i><em>4 of 5</em></div></div>
+</div></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>What I still have to build</h2>
+<div class="two">
+<div>
+<h3>In the machinery</h3>
+<ul class="plain">
+<li><b>Acts that save.</b> A short recap when you come back, and a clean place to stop.</li>
+<li><b>An accusation with two parts</b>, sealed separately by each of you.</li>
+<li><b>Drag to reorder</b>, for anything torn up, with the keyboard as well as the mouse.</li>
+<li><b>Drag to overlay</b>, used exactly once, as the trick that replaces cutting and folding a booklet.</li>
+<li><b>Show to all</b>: put one of your own papers on the shared table for the other two.</li>
+<li><b>Twelve sets of three hints</b> and a solution, the first hint always answering "do we have everything we need?"</li>
+</ul>
+</div>
+<div>
+<h3>On paper</h3>
+<ul class="plain">
+<li>About forty new drawings: boards, registers, plans, telegrams, handwriting, a strip of recording paper.</li>
+<li>Seven suspects with statements that each hold up until a record says otherwise.</li>
+<li>A closing scene that explains everything, including the parts you did not need.</li>
+</ul>
+<p>The drawings are the largest single piece of work, and the reason this takes longer than the prologue.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>How I keep it hard but fair</h2>
+<p>The same method as the prologue, which found two shortcuts and a hole in the story before you ever saw it.</p>
+<div class="cols">
+<div><h3>1. Solution first</h3><p>The whole truth is written before any clue. Clues are then cut back until exactly enough remains.</p></div>
+<div><h3>2. A program solves it</h3><p>Every lock is solved from the players' papers alone. It fails the build if there is no answer, more than one, or if any one desk can be left out.</p></div>
+<div><h3>3. Blind solvers</h3><p>Fresh AI players who have never seen the case, one per desk, after each act. They report where they were stuck, where they were bored, and what they could skip.</p></div>
+<div><h3>4. Three browsers, twice</h3><p>The whole case played through from the first screen to the report, on one computer and over the real connection.</p></div>
+</div>
+<div class="note"><p>What none of that can tell us: whether it is <i>fun</i>, and whether two and a half hours is too long. That is what your evening will tell us, and why the prologue comes first.</p></div>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>The order I would build it in</h2>
+<ol class="steps">
+<li><b>Act 1, and the new machinery it needs.</b> Then the checker, three blind solvers and a browser run. You see a spoiler-free note of what the testers found.</li>
+<li><b>Act 2.</b> Same again. This is the act I expect to cut something from.</li>
+<li><b>Act 3 and the finale.</b> The overlay puzzle and the two-part accusation are the riskiest pieces, so they get the most testing.</li>
+<li><b>One fresh solver over the whole case</b>, then the full report for you: length, where people stall, and what I would still change.</li>
+</ol>
+<p>Each step lands on <code>main</code> as it is finished, so you can watch it grow. Nothing is announced to the other two until you say so.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What I am worried about</h2>
+<div class="two">
+<div>
+<h3>Length</h3><p>Twelve locks is a long evening on a call. The acts save, so the fallback is two evenings of about an hour and a quarter. If the prologue takes you far longer than 45 minutes, I will cut act 2 to three locks.</p>
+<h3>Act 2 is the weakest</h3><p>Codes, letters and telegrams are all reading and cross-referencing. It needs one puzzle that is physical on the screen, which is why the torn message lives there.</p>
+</div>
+<div>
+<h3>One of you could go quiet</h3><p>The prologue testers found exactly this in one part, and I rebuilt it. I will audit every lock for who is acting, who is only reading aloud, and for how long.</p>
+<h3>The finale must not be guessable</h3><p>A second question with a different kind of answer is the protection. If a blind solver names both without the evidence, the finale gets rebuilt.</p>
+</div>
+</div>
+<div class="warn">Do not open the folder marked SPOILERS. It now holds the entire solution of the real case, including the murderer. Everything you need in order to judge the plan is on this page.</div>
+</div></section>
+
+<footer><div class="in">The Dead Man Rang Twice · prologue finished, main case planned · the plan and the game live in the repository, and the solutions sit in one folder you can avoid.</div></footer>
+</body></html>

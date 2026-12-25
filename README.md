@@ -4,7 +4,9 @@ A cooperative online mystery for three people in three places, talking on a call
 
 This repository now holds the **prologue**, *The Altenfels Star* (about 30 to 45 minutes), and a **practice room** to test the connection. The full case comes later.
 
-**Do not open `SPOILERS/` if you want to play.** It holds all solutions.
+The plan for the full case is in [`docs/case-plan.html`](docs/case-plan.html). It gives nothing away.
+
+**Do not open `SPOILERS/` if you want to play.** It holds all solutions, and now the whole plot of the main case as well.
 
 ## Put it online
 
