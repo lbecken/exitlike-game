@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.length === 24",
+        ".write": "$room.length === 24 && newData.exists()",
+        "log": { "$event": { ".validate": "newData.isString() && newData.val().length < 3000 && (!data.exists() || data.val() === newData.val())" } },
+        "live": { "$key": { ".validate": "$key.length < 40 && ((newData.isString() && newData.val().length < 200) || newData.isNumber())" } },
+        "seats": {
+          "$seat": {
+            ".validate": "$seat.matches(/^[FBT]$/) && newData.hasChildren(['name', 'client', 'on'])",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "client": { ".validate": "newData.isString() && newData.val().length <= 24" },
+            "on": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
