@@ -3,27 +3,34 @@
    online = Firebase Realtime Database, set up in config.js
    The game is an ordered list of events plus a few live values, so a reopened tab simply reads everything again. */
 {
-const store = { get(k) { try { return localStorage.getItem(k) } catch { return this.m?.[k] ?? null } }, set(k, v) { try { localStorage.setItem(k, v) } catch { (this.m ??= {})[k] = v } } };
+const store = {
+  m: {},
+  get(k) { try { return localStorage.getItem(k) } catch { return this.m[k] ?? null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch { this.m[k] = v } },
+  del(k) { try { localStorage.removeItem(k) } catch { delete this.m[k] } },
+  keys(start) { let k; try { k = Object.keys(localStorage) } catch { k = Object.keys(this.m) } return k.filter(x => x.startsWith(start)).sort() }
+};
 const uid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 let me = store.get('altenfels-me'); if (!me) store.set('altenfels-me', me = uid(12));
 
+/* Every event, ring and seat has its own entry, so three windows can write at the same moment without losing anything. */
 function local(room) {
-  const key = 'altenfels-room-' + room, tab = uid(8), subs = []; let bc = null;
+  const key = 'altenfels-room-' + room + '/', tab = uid(8), subs = []; let bc = null, n = 0;
   try { bc = new BroadcastChannel(key) } catch {}
-  let mem = { log: [], live: {}, seats: {} };
-  const read = () => { const s = store.get(key); if (s) mem = JSON.parse(s); return mem };
-  const write = f => { read(); f(mem); store.set(key, JSON.stringify(mem)); bc?.postMessage(1); S.sync() };
+  const all = kind => store.keys(key + kind + '/').map(k => [k.slice((key + kind).length + 1), JSON.parse(store.get(k) || 'null')]).filter(x => x[1] !== null);
+  const write = (k, v) => { store.set(key + k, JSON.stringify(v)); bc?.postMessage(1); S.sync() };
   const S = {
     mode: 'local', room, log: [], live: {}, seats: {}, connected: true, now: () => Date.now(),
-    sync() { read(); S.log = mem.log; S.live = mem.live; S.seats = Object.fromEntries(Object.entries(mem.seats).map(([k, v]) => [k, { name: v.name, client: v.client, on: Date.now() - v.t < 75000 }])); subs.forEach(f => f()) },
-    onChange: f => subs.push(f), push: async e => write(m => m.log.push(e)), set: async (k, v) => write(m => { m.live[k] = v }),
-    async claim(seat, name) { let ok = false; write(m => { const s = m.seats[seat]; if (!s || s.client === tab || Date.now() - s.t > 75000) { m.seats[seat] = { name, client: tab, t: Date.now() }; ok = true } }); if (ok) { S.seat = seat; S.name = name } return ok },
+    sync() { S.log = all('log').map(x => x[1]); S.live = Object.fromEntries(all('live')); S.seats = Object.fromEntries(all('seat').map(([k, v]) => [k, { name: v.name, client: v.client, on: Date.now() - v.t < 75000 }])); subs.forEach(f => f()) },
+    onChange: f => subs.push(f), push: async e => write(`log/${String(Date.now()).padStart(15, '0')}-${String(n++).padStart(5, '0')}-${tab}`, e), set: async (k, v) => write('live/' + k, v),
+    async claim(seat, name) { const s = S.seats[seat]; if (s?.on && s.client !== tab) return false; S.seat = seat; S.name = name; here(); return true },
     client: tab
   };
+  const here = (t = Date.now()) => write('seat/' + S.seat, { name: S.name, client: tab, t });
   if (bc) bc.onmessage = () => S.sync();
-  addEventListener('storage', e => e.key === key && S.sync());
-  setInterval(() => S.seat ? write(m => { m.seats[S.seat] = { name: S.name, client: tab, t: Date.now() } }) : S.sync(), 3000);
-  addEventListener('pagehide', () => S.seat && write(m => { if (m.seats[S.seat]?.client === tab) m.seats[S.seat].t = 0 }));
+  addEventListener('storage', e => e.key?.startsWith(key) && S.sync());
+  setInterval(() => S.seat ? here() : S.sync(), 3000);
+  addEventListener('pagehide', () => S.seat && S.seats[S.seat]?.client === tab && here(0));
   S.sync(); return S;
 }
 

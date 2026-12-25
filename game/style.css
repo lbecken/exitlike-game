@@ -21,7 +21,7 @@ label{display:block;margin:10px 0 4px;font-weight:500}.row{display:flex;gap:8px}
 .choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
 .choice button{text-align:left;padding:18px;background:var(--wall);color:var(--snow);border:2px solid var(--c,var(--line))}.choice button[aria-pressed=true]{background:var(--c,var(--red));border-color:var(--c,var(--red));color:#fff}
 .choice b{display:block;font:700 20px "Josefin Sans",sans-serif;margin-bottom:4px}.choice span,.choice em{display:block}.choice em{margin-top:8px;font-style:normal;font-weight:700}.choice button:disabled{opacity:.6}
-.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px 30px;margin:12px 0 26px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px 30px;margin:12px 0 26px}#again{display:block;margin-top:10px}#again[hidden]{display:none}
 #myname{max-width:320px}.invite{margin:24px 0}
 /* game frame */
 .bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px max(2vw,16px);background:#082630}
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px
 .plan{display:block;width:100%;min-width:430px}.room path{fill:#fff;stroke:var(--ink);stroke-width:3}.st{fill:#a3200f}.plan .stn{fill:#fff}.tree{fill:#1f6a4f}.trunk,.desk{fill:#5a2f1c}.door{stroke:#fff;stroke-width:6;fill:none}.glass{stroke:#5fb4c6;stroke-width:9}.lift{fill:#dfeae8;stroke:var(--ink);stroke-width:3}.clock.clock{stroke:var(--brass)}path.clock{stroke:#c0861a;stroke-width:9}.thin{stroke:var(--ink);stroke-width:2;fill:none}
 .rackrow{display:flex;align-items:center;gap:10px}.side{writing-mode:vertical-rl;font-weight:700}.rack{flex:1;max-width:330px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#5a2f1c;padding:8px}.rack b{aspect-ratio:1;display:grid;place-items:center;background:#f7efdc;font:700 24px "Josefin Sans",sans-serif}
 .platebox{padding:10px}.plate{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto 14px;display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);padding:26px;background:linear-gradient(135deg,#e8bf5c,#b98422);color:#4a3005;transition:transform .35s;box-shadow:inset 0 0 0 3px #a6761c}.plate em{position:absolute;top:4px;left:0;right:0;text-align:center;font:700 15px "Josefin Sans",sans-serif;letter-spacing:.2em}.plate i{margin:4px;border:1px dashed #0002}.plate .hole{background:var(--ink);border:0;border-radius:50%}
-.sketchbox{overflow:hidden;padding:4px;max-width:340px;margin:0 auto 10px}.sketchbox svg{display:block;width:100%;transition:transform .35s}.sketchbox text{font-family:"Patrick Hand","Segoe Print",cursive}#sketchnote{min-height:26px;margin:4px 0 0}
+.sketchbox{overflow:hidden;padding:4px;max-width:340px;margin:0 auto 10px}.sketchbox svg{display:block;width:100%;transition:transform .35s}.sketchbox text{font-family:"Patrick Hand","Segoe Print",cursive}
 .bells{display:flex;gap:20px;justify-content:center;text-align:center}.bells svg{width:120px;max-width:100%;transform-origin:50% 12%}.bells small{display:block;font-size:16px}.group{text-align:center;font-weight:700;max-width:none}
 .hit{animation:swing .5s}@keyframes swing{25%{transform:rotate(16deg)}65%{transform:rotate(-12deg)}}
 /* locks */

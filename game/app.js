@@ -42,10 +42,12 @@ function lobby() {
   <h2>How?</h2><div class="ways">
     <div><h3>The three of you, online</h3><p>${on ? 'Creates a private room and a link for the other two.' : 'Not switched on yet. The README explains how to connect the free online service.'}</p><button class="btn main" id="goOnline" ${on ? '' : 'disabled'}>Open an online room</button></div>
     <div><h3>Three windows on this computer</h3><p>To see how the desks work together. Nothing leaves your computer.</p><button class="btn" id="goLocal">Open a local room</button></div>
-    <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button></div></div>
+    <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>
   <p class="soft">Best on a laptop or tablet. Have your call running before you start, and keep the sound on.</p></main>`);
-  const draw = () => put('cases', ['prologue', 'practice'].map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${k === 'practice' ? 'One easy puzzle to test your connection. Spoils nothing.' : 'A small complete case with six locks and a verdict.'} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join(''));
-  draw(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw() } };
+  const draw = () => put('cases', ['prologue', 'practice'].map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${k === 'practice' ? 'One easy puzzle to test your connection. Spoils nothing.' : 'A small complete case with six locks and a verdict.'} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
+  const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
+  draw(); label(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label() } };
+  $('#again').onclick = () => { oldSolo().forEach(k => store.del(k)); store.del('altenfels-seen-solo-' + pick); $('#goSolo').click() };
   $('#goOnline').onclick = () => enter('online', SYNC.newRoom(), pick, true); $('#goLocal').onclick = () => enter('local', SYNC.newRoom(), pick, true);
   $('#goSolo').onclick = () => { solo = true; enter('local', 'solo-' + pick, pick) };
 }
@@ -199,7 +201,7 @@ function story(end) {
   const s = X.stages[end ? 's5' : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
   scrollTo(0, 0); card(s.title, s.text.map(esc).concat(fresh.length ? [`<b>New on your desk:</b> ${fresh.join(', ')}.`] : []), 'Go on', done);
 }
-const turnPlate = () => { const p = $('#plate'), k = $('#sketch'), v = ui.sketch ??= { q: 0, over: 0 }; if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)`; if (k) { k.style.transform = `rotate(${v.q * 90}deg) scaleX(${v.over ? -1 : 1})`; $('#sketchnote').textContent = v.over ? 'You are looking at the back, against the lamp.' : '' } };
+const turnPlate = () => { const p = $('#plate'), k = $('#sketch'); if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)`; if (k) k.style.transform = `rotate(${(ui.sketch || 0) * 90}deg)` };
 let ringing = 0;
 function ringBells(slow) {
   const my = ++ringing, a = audio(); let t = 150; const at = (ms, f) => setTimeout(() => my === ringing && $('#bells') && f(), ms);
@@ -213,7 +215,7 @@ const ACT = {
   'ring+': d => turn(d, 1), 'ring-': d => turn(d, 9),
   try: d => send({ t: 'try', l: d.l, c: [0, 1, 2].map(i => S.live[`r_${d.l}_${i}`] ?? 0).join(''), s: seat }),
   hint: d => { if (ui.confirm !== d.l) { ui.confirm = d.l; return update() } ui.confirm = null; send({ t: 'hint', l: d.l, n: (R.hints[d.l] || 0) + 1, s: seat }) },
-  unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch.q++; turnPlate() }, over: () => { ui.sketch = { q: -ui.sketch.q, over: 1 - ui.sketch.over }; turnPlate() }, ring: d => ringBells(+d.v),
+  unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch = (ui.sketch || 0) + 1; turnPlate() }, ring: d => ringBells(+d.v),
   pick: d => { ui.pick = ui.pick === d.w ? null : d.w; update() },
   place: d => { const p = +d.p, w = WISH.find(x => where(x) === p), key = x => 'w_' + x.replace(' ', '');
     if (!ui.pick) { if (w && owns(seat, w)) S.set(key(w), 0); return } if (w && !owns(seat, w)) return toast('Your colleague’s word lies there. Ask them to move it.');

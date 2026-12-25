@@ -53,6 +53,7 @@ only('dispatch box', [GAME.bellCode.split(' ').map(g => GAME.morse.indexOf(g)).j
   const nineUp = 90, right = read(1, nineUp); only('bottom drawer', [right.code], A.d3); test('  both hands agree exactly', right.off < .01);
   need('front desk (the looking glass)', [read(0, nineUp).code, right.code]); need('telegraph (how the clock hangs)', [read(1, 0).code, right.code]); test('  Toni’s own reading is useless', read(0, 0).code === '1120' || read(0, 0).code === '1220', read(0, 0).code);
   const ways = [0, 1].flatMap(o => [0, 90, 180, 270].map(b => read(o, b))), hit = ways.filter(w => +w.code >= 914 && +w.code <= 942);
+  test('  the bell room finds nothing between 9:14 and 9:42 by turning the drawing alone', ways.slice(0, 4).every(w => +w.code < 914 || +w.code > 942));
   test('  of all eight ways to hold the drawing, one falls between 9:14 and 9:42', hit.length === 1 && hit[0].code === A.d3, ways.map(w => w.code).join(' '));
 }
 { // verdict: who has no confirmed place at 9:25, 4 minutes either way
