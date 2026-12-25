@@ -100,14 +100,14 @@ const sheet = (it, open) => `<details class="sheet k-${it.kind}" ${open ? 'open'
 function drawDesk() {
   const n = C.stages.length, end = R.stage >= n;
   if (end) return C.verdict ? drawVerdict() : null;
-  const items = itemsAt(seat, R.stage).filter(i => !(i.kind === 'lock' && i.stage < R.stage)), now = items.filter(i => i.stage === R.stage), old = items.filter(i => i.stage < R.stage);
+  const items = itemsAt(seat, R.stage).filter(i => !(i.kind === 'lock' && i.stage < R.stage)), now = (C.stages[R.stage + 1]?.items[seat] || []).filter(i => R.solved[i.after]).concat(items.filter(i => i.stage === R.stage)), old = items.filter(i => i.stage < R.stage);
   put('desk', `<h2>${seatName(seat)}<small>${solo ? 'In the real game, only one player sees this desk' : 'Only you can see this desk'}</small></h2><div class="sheets">${now.map(i => sheet(i, true)).join('')}</div>${old.length ? `<h3>Earlier papers</h3><div class="sheets">${old.map(i => sheet(i, false)).join('')}</div>` : ''}`);
 }
 function lockHTML(l) {
   const done = R.solved[l.id], digit = i => done ? done.c[i] : (S.live[`r_${l.id}_${i}`] ?? 0), last = R.tries.filter(t => t.l === l.id).at(-1);
   const can = i => !done && (solo || (l.owner ? l.owner === seat : SEATS[i] === seat)), any = !done && (solo || !l.owner || l.owner === seat);
   return `<div class="lock ${done ? 'done' : ''}"><h2>${esc(l.name)}</h2><p>${esc(l.ask)}</p><div class="rings">${[0, 1, 2].map(i => `<div class="ring ${l.owner ? '' : 'seat-' + SEATS[i]}"><button id="u${l.id}${i}" data-a="ring+" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} up">+</button><output>${digit(i)}</output><button id="d${l.id}${i}" data-a="ring-" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} down">−</button>${l.owner ? '' : `<small>${seatName(SEATS[i])}</small>`}</div>`).join('')}</div>
-  ${done ? '<p class="say good">Open.</p>' : `${any ? `<button class="btn main" id="try${l.id}" data-a="try" data-l="${l.id}">Try the lock</button>` : ''}<p class="say ${last?.near ? 'near' : ''}">${last ? `${[...last.c].join(' ')}: ${esc(last.msg)}` : l.owner ? '' : 'Each of you turns one ring. Anyone may try the lock.'}</p>`}</div>`;
+  ${done ? `<p class="say good">Open.${l.owner ? ' What was inside lies on your desk.' : ''}</p>` : `${any ? `<button class="btn main" id="try${l.id}" data-a="try" data-l="${l.id}">Try the lock</button>` : ''}<p class="say ${last?.near ? 'near' : ''}">${last ? `${[...last.c].join(' ')}: ${esc(last.msg)}` : l.owner ? '' : 'Each of you turns one ring. Anyone may try the lock.'}</p>`}</div>`;
 }
 function drawLocks() {
   const st = C.stages[R.stage]; if (!st) { put('locks', C.verdict ? accuseHTML() : ''); put('hints', ''); return }
@@ -144,7 +144,7 @@ function drawVerdict() {
   put('desk', `<h2>${V().name}<small>All papers are on the table now</small></h2><p class="lead">${V().ask}</p><div class="people">${V().suspects.map(s => `<article><h3>${s.name}</h3><p class="soft">Room ${s.room}, ${s.job}</p><p>“${s.says}”</p></article>`).join('')}</div><p>${V().note}</p>
   <div class="tabs" role="tablist">${SEATS.map(s => `<button role="tab" id="tab${s}" data-a="tab" data-s="${s}" aria-selected="${s === ui.tab}">${seatName(s)}</button>`).join('')}</div><div class="sheets">${itemsAt(ui.tab, C.stages.length - 1).filter(i => i.kind !== 'lock' && !['tariff', 'rack', 'plate', 'bells', 'hofer', 'code', 'alphabet'].includes(i.id)).map(i => sheet(i, true)).join('')}</div>`);
 }
-const form = (id, v) => `<fieldset><legend>Who took the star?</legend>${V().suspects.map(s => `<label class="opt"><input type="radio" name="${id}" id="${id}${s.id}" value="${s.id}" ${v.who === s.id ? 'checked' : ''}> ${s.name}</label>`).join('')}</fieldset><label for="${id}p">Which paper proves it?</label><select id="${id}p"><option value="">Choose a paper</option>${Object.entries(V().proofs).map(([k, n]) => `<option value="${k}" ${v.proof === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+const form = (id, v) => `<fieldset><legend>Who took the star?</legend>${V().suspects.map(s => `<label class="opt"><input type="radio" name="${id}" id="${id}${s.id}" value="${s.id}" ${v.who === s.id ? 'checked' : ''}> ${s.name}</label>`).join('')}</fieldset><label for="${id}p">Which paper proves that this person lied?</label><select id="${id}p"><option value="">Choose a paper</option>${Object.entries(V().proofs).map(([k, n]) => `<option value="${k}" ${v.proof === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
 const joint = s => { const [who, proof] = (S.live['j_' + s] || '|').split('|'); return { who, proof } };
 function accuseHTML() {
   if (R.verdict) return '';
@@ -196,10 +196,10 @@ function story(end) {
   const seen = store.get(seenKey()); if (seen === null || $('#card').open || +seen >= R.stage) return;
   const n = R.stage, done = () => { store.set(seenKey(), String(n)); update() };
   if (!C.verdict) return card('The safe opens', X.after.map(esc), 'Back to the start', () => { done(); location.href = location.pathname });
-  const s = X.stages[end ? 's5' : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).map(i => i.name);
+  const s = X.stages[end ? 's5' : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
   scrollTo(0, 0); card(s.title, s.text.map(esc).concat(fresh.length ? [`<b>New on your desk:</b> ${fresh.join(', ')}.`] : []), 'Go on', done);
 }
-const turnPlate = () => { const p = $('#plate'); if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)` };
+const turnPlate = () => { const p = $('#plate'), k = $('#sketch'), v = ui.sketch ??= { q: 0, over: 0 }; if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)`; if (k) { k.style.transform = `rotate(${v.q * 90}deg) scaleX(${v.over ? -1 : 1})`; $('#sketchnote').textContent = v.over ? 'You are looking at the back, against the lamp.' : '' } };
 let ringing = 0;
 function ringBells(slow) {
   const my = ++ringing, a = audio(); let t = 150; const at = (ms, f) => setTimeout(() => my === ringing && $('#bells') && f(), ms);
@@ -213,7 +213,7 @@ const ACT = {
   'ring+': d => turn(d, 1), 'ring-': d => turn(d, 9),
   try: d => send({ t: 'try', l: d.l, c: [0, 1, 2].map(i => S.live[`r_${d.l}_${i}`] ?? 0).join(''), s: seat }),
   hint: d => { if (ui.confirm !== d.l) { ui.confirm = d.l; return update() } ui.confirm = null; send({ t: 'hint', l: d.l, n: (R.hints[d.l] || 0) + 1, s: seat }) },
-  unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, ring: d => ringBells(+d.v),
+  unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch.q++; turnPlate() }, over: () => { ui.sketch = { q: -ui.sketch.q, over: 1 - ui.sketch.over }; turnPlate() }, ring: d => ringBells(+d.v),
   pick: d => { ui.pick = ui.pick === d.w ? null : d.w; update() },
   place: d => { const p = +d.p, w = WISH.find(x => where(x) === p), key = x => 'w_' + x.replace(' ', '');
     if (!ui.pick) { if (w && owns(seat, w)) S.set(key(w), 0); return } if (w && !owns(seat, w)) return toast('Your colleague’s word lies there. Ask them to move it.');

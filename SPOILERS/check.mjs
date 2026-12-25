@@ -16,7 +16,8 @@ const need = (name, list) => test('  needs ' + name, uniq(list).length > 1, `${u
   const st = item('disc').data.stamps, signs = item('signs').data.rows, t = m => String(900 + m), hall = signs.find(s => s[0] === 3)[1], first = s => st.find(x => x[1] === s)[0], err = 6;
   only('top drawer', [t(first(hall) - err)], A.d1);
   need('front desk (which station)', uniq(st.map(s => s[1])).map(s => t(first(s) - err)));
-  need('telegraph (which sign, and what time the signal was)', uniq(st.map(s => s[1])).map(s => t(first(s) - err)));
+  const twice = uniq(st.map(s => s[1])).filter(k => st.filter(s => s[1] === k).length > 1); // the book says: this station was stamped twice
+  need('telegraph (which sign)', twice.map(s => t(first(s) - err))); need('telegraph (what time the signal was)', [t(first(hall) - 6), t(first(hall))]);
   need('bell room (the disc)', [...Array(28)].map((_, i) => t(i)));
   test('  every sign is unique', uniq(signs.map(s => s[1])).length === signs.length);
 }
@@ -46,8 +47,13 @@ only('dispatch box', [GAME.bellCode.split(' ').map(g => GAME.morse.indexOf(g)).j
   const full = c => all.filter(p => c.every(f => f(p))); test('  the whole dial has one solution', full([...F, ...T, ...B]).length === 1);
   [...F, ...T].forEach((_, i) => { const n = full([...F, ...T, ...B].filter((_, j) => j !== i)).length; test(`  clue ${i + 1} is needed for the whole dial`, n > 1, n + ' left'); });
 }
-{ // mirror
-  const seen = 2 * 60 + 35, real = 720 - seen; only('bottom drawer', ['' + Math.floor(real / 60) + String(real % 60).padStart(2, '0')], A.d3);
+{ // Toni's drawing: seen in a mirror (front desk), of a clock that hangs a quarter turn out (telegraph office)
+  const k = item('toni').data, m = x => ((x % 360) + 360) % 360;
+  const read = (over, back) => { const f = a => m((over ? -a : a) - back), l = Math.round(f(k.long) / 6) % 60, h = Math.round((f(k.small) - l / 2) / 30 + 12) % 12 || 12, off = Math.abs(((f(k.small) - (h % 12) * 30 - l / 2 + 540) % 360) - 180); return { code: h + String(l).padStart(2, '0'), off } };
+  const nineUp = 90, right = read(1, nineUp); only('bottom drawer', [right.code], A.d3); test('  both hands agree exactly', right.off < .01);
+  need('front desk (the looking glass)', [read(0, nineUp).code, right.code]); need('telegraph (how the clock hangs)', [read(1, 0).code, right.code]); test('  Toni’s own reading is useless', read(0, 0).code === '1120' || read(0, 0).code === '1220', read(0, 0).code);
+  const ways = [0, 1].flatMap(o => [0, 90, 180, 270].map(b => read(o, b))), hit = ways.filter(w => +w.code >= 914 && +w.code <= 942);
+  test('  of all eight ways to hold the drawing, one falls between 9:14 and 9:42', hit.length === 1 && hit[0].code === A.d3, ways.map(w => w.code).join(' '));
 }
 { // verdict: who has no confirmed place at 9:25, 4 minutes either way
   const log = item('log').data.rows, at = m => m >= 921 && m <= 929, n = s => +s.replace(':', '');
@@ -56,6 +62,10 @@ only('dispatch box', [GAME.bellCode.split(' ').map(g => GAME.morse.indexOf(g)).j
   const { rang, register, garden } = cleared;
   test('verdict: one suspect remains', left([rang, register, garden]).join() === sol.prologue.verdict.who, left([rang, register, garden]).length + ' left');
   test('  needs the bell room', left([register, garden]).length > 1); test('  needs the telegraph office', left([rang, garden]).length > 1); test('  needs the front desk', left([rang, register]).length > 1);
+}
+{ // verdict: the proof works with the corrected clock, and seems to fail without it
+  const key = item('signs').data.rows.find(s => s[0] === 4)[1], m = item('disc').data.stamps.filter(s => s[1] === key).map(s => s[0]);
+  test('verdict: boiler room stamped once, inside his story only when the clock is corrected', m.length === 1 && m[0] > 30 && m[0] - 6 < 30, `9:${m[0]} by the disc, 9:${m[0] - 6} true`);
 }
 { // sealed file matches
   const S = JSON.parse(Buffer.from(SEALED, 'base64').toString('utf8'));
