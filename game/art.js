@@ -108,6 +108,12 @@ const DRAW = {
   log: d => `<p class="hand">${d.note}</p>` + table(['Time', 'Room', 'Hand at', 'Remarks'], d.rows, 'log') + `<p>${d.foot}</p>`
 };
 globalThis.ART = { draw: it => DRAW[it.kind](it.data), table,
+  board: () => { const dial = (x, y, n, on) => `<g transform="translate(${x},${y})"><circle r="40" fill="${on ? '#fffaf0' : '#f7efdc'}" stroke="#2a1a10" stroke-width="4"/><path d="M0 16V-21" stroke="${on ? '#c0281a' : '#39505a'}" stroke-width="${on ? 7 : 5}" stroke-linecap="round" transform="rotate(${on ? 54 : -52})"/><circle r="6" fill="#2a1a10"/><text y="66" text-anchor="middle" font-size="23" font-weight="700" fill="${on ? '#ffd9a0' : '#f3e3cf'}">${n}</text></g>`;
+    return `<svg class="hall" viewBox="0 0 960 520" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="A hotel bell board at night: rows of little dials with room numbers, and one needle swung over at room 214"><rect x="-2000" y="-2000" width="5000" height="4520" fill="#09262f"/>
+    <rect x="420" y="40" width="520" height="440" rx="8" fill="#5a2f1c"/><rect x="442" y="62" width="476" height="396" rx="4" fill="#6b3a22"/>
+    ${[[540, 150, 203], [660, 150, 207], [780, 150, 210], [900, 150, 212]].map(([x, y, n]) => dial(x, y, n, 0)).join('')}
+    ${[[540, 320, 214, 1], [660, 320, 216], [780, 320, 218], [900, 320, 220]].map(([x, y, n, on]) => dial(x, y, n, on)).join('')}
+    <text x="680" y="440" text-anchor="middle" font-size="25" fill="#e9c88a" letter-spacing="3">SECOND FLOOR</text></svg>` },
   piece: (t, i) => { const [n, col] = t.pieces[i], d = t.notes[n === 'a' ? 0 : 1], x = col * 80;
     return `<svg viewBox="${x} 0 80 ${d.h}" class="pc" role="img" aria-label="A torn strip of ${n === 'a' ? 'cream paper with a watermark' : 'blue paper'}, in somebody’s handwriting"><rect x="${x}" y="0" width="80" height="${d.h}" fill="${d.paper}"/>${n === 'a' ? `<text x="${d.w / 2}" y="168" text-anchor="middle" font-size="58" fill="#0000001a" transform="rotate(-16 ${d.w / 2} 168)">ALTENFELS</text>` : ''}${d.lines.map(([lx, ly, t2, z]) => `<text x="${lx}" y="${ly}" font-size="${z}" class="hand">${t2.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('')}</svg>` },
   hall: () => {

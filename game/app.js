@@ -36,7 +36,7 @@ const send = e => S.push({ ...e, at: S.now() }).catch(() => toast('That did not 
 /* ---------- lobby ---------- */
 function lobby() {
   S = null; const on = SYNC.canPlayOnline(); let pick = 'prologue';
-  screen(`<header class="hero">${ART.hall()}<div class="title"><h1>The Dead Man Rang Twice</h1><p>Grand Hotel Altenfels, 1910 and 1911</p></div></header>
+  screen(`<header class="hero"><div id="hero"></div><div class="title"><h1>The Dead Man Rang Twice</h1><p>Grand Hotel Altenfels, 1910 and 1911</p></div></header>
   <main class="lobby"><p class="lead">A mystery for three people in three places, talking on a call. Each of you sees different papers. Nobody can solve it alone.</p>
   <h2>What would you like to play?</h2><div class="choice" id="cases"></div>
   <h2>How?</h2><div class="ways">
@@ -46,7 +46,8 @@ function lobby() {
   <p class="soft">Best on a laptop or tablet. Have your call running before you start, and keep the sound on.</p></main>`);
   const draw = () => put('cases', ['main', 'prologue', 'practice'].filter(k => GAME.cases[k]?.blurb).map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${GAME.cases[k].blurb} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
   const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
-  draw(); label(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label() } };
+  const hero = () => put('hero', pick === 'main' ? ART.board() : ART.hall());
+  draw(); label(); hero(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label(); hero() } };
   $('#again').onclick = () => { oldSolo().forEach(k => store.del(k)); store.del('altenfels-seen-solo-' + pick); $('#goSolo').click() };
   $('#goOnline').onclick = () => enter('online', SYNC.newRoom(), pick, true); $('#goLocal').onclick = () => enter('local', SYNC.newRoom(), pick, true);
   $('#goSolo').onclick = () => { solo = true; enter('local', 'solo-' + pick, pick) };
