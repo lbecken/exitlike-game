@@ -200,7 +200,7 @@ console.log('');
   test('  the telephone puts Halm at the table at 1:02', has('phone', '1:02'));
   test('  the proof named for the killer is the chits', SOL.answers[0].proofs.join() === 'chits');
   test('  the second answer is shown by the doctor’s notes and Lotte’s round', SOL.answers[1].proofs.every(p => V.proofs[p]) && has('cert', '2:25') && has('house', 'violet pastilles'));
-  test('  the killer’s own card is written as the bank describes', has('cards3', '"H. Pelham"') && /BAR THROUGH IT/.test(mi('desc').data.text));
+  test('  the killer’s own card is written as the bank describes', has('cards3', '"H. Pelham"') && /BAR STRUCK THROUGH IT/.test(mi('desc').data.text));
   const locks = M.stages.flatMap(st => st.locks).map(l => l.id);
   test('  every lock in the case has an answer, three hints and a fact', locks.every(id => A[id] && sol.main.locks[id].hints.length === 3 && sol.main.locks[id].fact), locks.length + ' locks');
 }
