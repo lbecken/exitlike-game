@@ -1,4 +1,5 @@
-export default {
+import main from './solutions-main.mjs';
+const CASES = {
   practice: {
     locks: {
       holm: { ok: '211', near: { 104: 'Right idea, but one of the three desks says no.', 215: 'Right idea, but one of the three desks says no.', 308: 'Right idea, but one of the three desks says no.', 107: 'Right idea, but one of the three desks says no.', 203: 'Right idea, but one of the three desks says no.', 302: 'Right idea, but one of the three desks says no.' },
@@ -37,7 +38,7 @@ export default {
       s2: { title: 'The top drawer opens', text: ['“So the star was there at 9:14, and Rieder found the tree bare at 9:42,” says Madame Carrel down the line. “Twenty-eight minutes. That is all my thief had.”', 'The drawer holds only a note: “The day staff locked their boxes before church. Each of them left the number with the wrong colleague.”'], fact: 'The star was still on the tree at 9:14 and gone at 9:42, true time.' },
       s3: { title: 'All three boxes are open', text: ['The front desk has found a leaflet for guests. The bell room has the call book of the whole evening. The telegraph office has a letter from the maker of the dials, and the evening register.', 'Every room in the hotel has a teleseme: a dial with eight wishes. The words have broken off the dial in the bell room. The front desk and the telegraph office can rebuild it on the table together. Only the bell room can see the numbers.'], fact: 'The call book records which room asked for what, by number.' },
       s4: { title: 'The middle drawer opens', text: ['“Good. Now you can read my call book,” says Madame Carrel. “Read it carefully. The dial is the most honest thing in this hotel.”', 'The drawer holds a plan and two notes. The star hung five metres up, so nobody could reach it without the long ladder. And somebody saw the ladder.'], fact: 'The dial, clockwise from 1: Fire, Champagne, Hot water, Lift, Newspaper, Doctor, Milk, Sledge.' },
-      s5: { title: 'The bottom drawer opens', text: ['“Twenty-five past nine,” says Madame Carrel. “Then I need to know where each of my guests was at twenty-five past nine.”', 'The last drawer holds six statements. All papers are on the table now, for all of you. Take your time.'], fact: 'At 9:25, true time, the thief was on the second floor with the ladder.' }
+      end: { title: 'The bottom drawer opens', text: ['“Twenty-five past nine,” says Madame Carrel. “Then I need to know where each of my guests was at twenty-five past nine.”', 'The last drawer holds six statements. All papers are on the table now, for all of you. Take your time.'], fact: 'At 9:25, true time, the thief was on the second floor with the ladder.' }
     },
     verdict: {
       who: 'lind', proofs: ['round'],
@@ -50,3 +51,5 @@ export default {
     }
   }
 };
+CASES.main = main;
+export default CASES;

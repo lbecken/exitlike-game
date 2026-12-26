@@ -20,13 +20,46 @@ const st = (x, y, n) => `<circle cx="${x}" cy="${y}" r="15" class="st"/><text x=
 
 const DRAW = {
   paper: d => d.html,
-  table: d => note(d) + table(null, d.rows, 'num'),
+  table: d => note(d) + table(d.head || null, d.rows, d.cls || (d.head ? '' : 'num')),
   rooms: d => note(d) + table(['Room', 'Beds', 'Bath', 'Key'], d.rows),
   wire: d => `<div class="wire"><small>${d.head}</small>${d.text}</div>`,
   code: () => `<p>The words are chosen so that one wrong letter can be noticed and put right.</p>` + table(null, GAME.code.map(c => [`<b>${c[0]}</b>`, c[1]]), 'tight'),
   morse: () => table(null, GAME.morse.map((m, i) => [`<b>${i}</b>`, `<span class="morse" aria-label="${m.replace(/\./g, 'dot ').replace(/-/g, 'dash ')}">${[...m].map(c => `<i class="${c === '.' ? 'dot' : 'dash'}"></i>`).join('')}</span>`]), 'tight'),
   board: d => note(d) + `<div class="board">${d.rooms.map(([r, on]) => `<div><svg viewBox="0 0 60 44" aria-hidden="true"><path d="M6 40A24 24 0 0 1 54 40Z" fill="#fff" stroke="#2a1a10" stroke-width="2"/><path d="M30 40V20" stroke="#c0281a" stroke-width="4" stroke-linecap="round" transform="rotate(${on ? 55 : -55} 30 40)"/></svg><b>${r}</b><small>${on ? 'rang' : 'quiet'}</small></div>`).join('')}</div>`,
-  signs: d => `<p>From the maker of the watchman’s clock. Every station key stamps its own sign.</p><div class="signs">${d.rows.map(([n, s]) => `<div><b>Station ${n}</b><svg viewBox="0 0 24 24" role="img" aria-label="${NAME[s] || s}">${sign(s, 0, 0, 24)}</svg><small>${NAME[s] || s}</small></div>`).join('')}</div>`,
+  signs: d => `<p>${d.note || 'From the maker of the watchman’s clock. Every station key stamps its own sign.'}</p><div class="signs">${d.rows.map(([n, s]) => `<div><b>Station ${n}</b><svg viewBox="0 0 24 24" role="img" aria-label="${NAME[s] || s}">${sign(s, 0, 0, 24)}</svg><small>${NAME[s] || s}</small></div>`).join('')}</div>`,
+  disc12: d => {
+    const hm = (h, m) => (((h * 60 + m) % 720) / 720) * 360;
+    let s = '';
+    for (let q = 0; q < 144; q++) { const a = q * 2.5, [x, y] = pt(q % 12 ? 232 : 222, a), [u, v] = pt(242, a); s += `<path d="M${x} ${y}L${u} ${v}" stroke="currentColor" stroke-width="${q % 12 ? 1 : 2.4}"/>` }
+    for (let n = 1; n <= 12; n++) { const [x, y] = pt(203, n * 30); s += T(x, y + 7, n, 'middle', 20, 700) }
+    const sorted = d.stamps.map(([h, m, k]) => ({ a: hm(h, m), h, m, k })).sort((x, y) => x.a - y.a);
+    let last = -99, step = 0;
+    sorted.forEach(st => { step = st.a - last < 9 ? (step + 1) % 4 : 0; last = st.a;
+      const r0 = 186 - step * 38, [x, y] = pt(r0, st.a), [u, v] = pt(238, st.a), [p2, q2] = pt(r0 + 18, st.a);
+      s += `<path d="M${p2} ${q2}L${u} ${v}" class="red"/><g color="#a3200f">${sign(st.k, x - 14, y - 14, 28)}</g>`; });
+    const lab = sorted.map(st => `${NAME[st.k] || st.k} at ${st.h % 12 || 12}:${String(st.m).padStart(2, '0')}`).join(', ');
+    return `<p>${d.note || ''} It turns once in twelve hours, so the minutes can only be read roughly. Where stamps fall close together they are set further in, so that none is hidden.</p><svg class="disc" viewBox="0 0 500 500" role="img" aria-label="Paper disc, twelve hours round, with ${sorted.length} stamps: ${lab}."><circle cx="250" cy="250" r="246" fill="#fbfaf3" stroke="currentColor" stroke-width="2"/>${s}<circle cx="250" cy="250" r="34" fill="#fbfaf3" stroke="currentColor"/>${T(250, 246, '14 Jan', 'middle', 13)}${T(250, 261, 'Rieder', 'middle', 13)}</svg>`;
+  },
+  strip: d => {
+    const per = d.perRow || 2.5, rows = Math.ceil((d.to - d.from) / per), W = 520, L = 40, H = 186, y0 = r => r * H;
+    const x = (h, m, r) => L + ((h * 60 + m) - (d.from + r * per) * 60) / (per * 60) * (W - L - 12), y = (p, r) => y0(r) + 40 + (p - 1) * 14;
+    let s = '';
+    for (let r = 0; r < rows; r++) {
+      const a = (d.from + r * per) * 60, b = Math.min(d.to * 60, a + per * 60);
+      s += `<rect x="0" y="${y0(r) + 6}" width="${W}" height="${H - 18}" fill="#fbfaf3" stroke="#c9c2a8"/>`;
+      for (let t = a; t <= b; t += 15) { const h = Math.floor(t / 60), m = t % 60, X = x(h, m, r);
+        s += `<path d="M${X.toFixed(1)} ${y0(r) + 28}V${y0(r) + 168}" stroke="#ded7bd" stroke-width="${m ? .8 : 1.6}"/>`;
+        if (!m) s += T(X, y0(r) + 22, (h % 12 || 12) + (h < 24 ? 'pm' : 'am'), 'middle', 14, 700) }
+      for (let p = 1; p <= 8; p++) s += `<path d="M${L} ${y(p, r)}H${W - 12}" stroke="#e7e1ca"/>` + T(L - 6, y(p, r) + 5, p, 'end', 13, 700);
+      s += `<path d="M${L} ${y0(r) + 164}H${W - 12}" stroke="#b9b199" stroke-width="1.4"/>` + T(L - 6, y0(r) + 169, '!', 'end', 13, 700);
+      d.marks.forEach(k => { const t = k.t[0] * 60 + k.t[1]; if (t < a || t > b) return; const X = x(k.t[0], k.t[1], r);
+        if (k.p) s += `<path d="M${(X - 10).toFixed(1)} ${y(k.p, r)}h20" stroke="#1d3b47" stroke-width="6" stroke-linecap="round"/>` + T(X, y(k.p, r) - 7, k.w, 'middle', 14, 700).replace('<text', '<text fill="#a3200f"');
+        else s += `<circle cx="${X.toFixed(1)}" cy="${y0(r) + 164}" r="4" fill="none" stroke="#1d3b47" stroke-width="2"/>` + T(X, y0(r) + 152, k.w, 'middle', 14, 700).replace('<text', '<text fill="#a3200f"');
+        for (let i = 0; i < (k.n || 0); i++) { const u = X - (k.n - 1) * 4.5 + i * 9; s += `<path d="M${u.toFixed(1)} ${y0(r) + 156}l4.5 13h-9Z" fill="#1d3b47"/>` } });
+    }
+    const lab = d.marks.map(k => `wire ${k.w} ${k.p ? 'drawn across number ' + k.p : 'with no number'} at ${k.t[0] % 12 || 12}:${String(k.t[1]).padStart(2, '0')}, ${k.n} notch${k.n > 1 ? 'es' : ''}`).join('; ');
+    return `<p>${d.note || ''} The red figure above each mark is the number of the wire.</p><svg class="strip" viewBox="0 0 ${W} ${rows * H}" role="img" aria-label="A paper strip in ${rows} bands, one under the other. Down the left, the numbers 1 to 8, and at the foot a lane of notches marked with an exclamation mark. On it: ${lab}."><rect width="${W}" height="${rows * H}" fill="#f3eddb"/>${s}</svg>`;
+  },
   disc: d => {
     let s = '';
     for (let m = 0; m < 60; m++) { const [a, b] = pt(m % 5 ? 226 : 216, m * 6), [x, y] = pt(238, m * 6); s += `<path d="M${a} ${b}L${x} ${y}" stroke="currentColor" stroke-width="${m % 5 ? 1.2 : 2.6}"/>`; if (m % 5 === 0) { const [p, q] = pt(196, m * 6); s += T(p, q + 6, '9:' + String(m).padStart(2, '0'), 'middle', 17, 700) } }

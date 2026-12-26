@@ -7,7 +7,7 @@ globalThis.GAME = {
   },
   cases: {
     practice: {
-      title: 'Practice room', time: 'about 5 minutes',
+      title: 'Practice room', time: 'about 5 minutes', blurb: 'One easy puzzle to test your connection. Spoils nothing.',
       intro: ['This is a short exercise to test your connection and to learn how the game works. It is not part of the story.',
         'Each of you sits at a different desk and sees different papers. Talk to each other. The lock on the right has three rings, and each of you can turn only one.'],
       stages: [{
@@ -22,7 +22,7 @@ globalThis.GAME = {
     },
 
     prologue: {
-      title: 'The Altenfels Star', time: '30 to 45 minutes',
+      title: 'The Altenfels Star', time: '30 to 45 minutes', blurb: 'The prologue: a small complete case with six locks and a verdict.',
       intro: ['Grand Hotel Altenfels, high above the valley. Christmas Eve, 1910.',
         'Since 1874 the Altenfels Star has hung on top of the tree in the great hall: forty-one diamonds on silver wire. Tonight the night porter came back from his round, looked up, and the star was gone.',
         'Most of the house is at church in the valley. Six guests stayed behind. The mountain railway runs again at six in the morning, and one of them means to be on the first car with the star. The owner, Madame Carrel, does not want the police at Christmas. She wants a name.',

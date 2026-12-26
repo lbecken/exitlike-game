@@ -35,8 +35,8 @@ const send = e => S.push({ ...e, at: S.now() }).catch(() => toast('That did not 
 
 /* ---------- lobby ---------- */
 function lobby() {
-  S = null; const on = SYNC.canPlayOnline(); let pick = 'prologue';
-  screen(`<header class="hero">${ART.hall()}<div class="title"><h1>The Dead Man Rang Twice</h1><p>Prologue: The Altenfels Star</p></div></header>
+  S = null; const on = SYNC.canPlayOnline(); let pick = GAME.cases.main.verdict ? 'main' : 'prologue';
+  screen(`<header class="hero">${ART.hall()}<div class="title"><h1>The Dead Man Rang Twice</h1><p>Grand Hotel Altenfels, 1910 and 1911</p></div></header>
   <main class="lobby"><p class="lead">A mystery for three people in three places, talking on a call. Each of you sees different papers. Nobody can solve it alone.</p>
   <h2>What would you like to play?</h2><div class="choice" id="cases"></div>
   <h2>How?</h2><div class="ways">
@@ -44,7 +44,7 @@ function lobby() {
     <div><h3>Three windows on this computer</h3><p>To see how the desks work together. Nothing leaves your computer.</p><button class="btn" id="goLocal">Open a local room</button></div>
     <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>
   <p class="soft">Best on a laptop or tablet. Have your call running before you start, and keep the sound on.</p></main>`);
-  const draw = () => put('cases', ['prologue', 'practice'].map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${k === 'practice' ? 'One easy puzzle to test your connection. Spoils nothing.' : 'A small complete case with six locks and a verdict.'} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
+  const draw = () => put('cases', Object.keys(GAME.cases).filter(k => GAME.cases[k].blurb).map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${GAME.cases[k].blurb} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
   const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
   draw(); label(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label() } };
   $('#again').onclick = () => { oldSolo().forEach(k => store.del(k)); store.del('altenfels-seen-solo-' + pick); $('#goSolo').click() };
@@ -88,7 +88,7 @@ const seenKey = () => 'altenfels-seen-' + S.room + (solo ? '' : seat);
 function play() {
   ui.view = 'play'; ui.said = R.tries.length;
   screen(`<header class="bar"><div class="brand"><b>${esc(C.title)}</b><span id="where"></span></div><div id="who" class="who"></div><span id="clock" class="clock"></span></header>
-  <div id="line"></div><div class="stage"><main id="main"><div id="table"></div><div id="desk"></div></main>
+  <div id="line"></div><div class="stage"><main id="main"><div id="table"></div><div id="onthetable"></div><div id="desk"></div></main>
   <aside><section id="locks"></section><section id="hints"></section><section id="file"></section>
   <section class="notes"><h2>Shared notes</h2><ul id="notes"></ul><form id="noteform" class="row"><input id="noteinput" maxlength="160" autocomplete="off" aria-label="Write a note for everyone" placeholder="Write a note for everyone"><button class="btn">Add</button></form></section></aside></div>`);
   $('#noteform').onsubmit = e => { e.preventDefault(); const v = $('#noteinput').value.trim(); if (v) { send({ t: 'note', text: v, s: seat }); $('#noteinput').value = '' } };
@@ -97,7 +97,9 @@ function play() {
   update();
 }
 const itemsAt = (s, upto) => C.stages.slice(0, upto + 1).flatMap((st, i) => (st.items[s] || []).map(it => ({ ...it, stage: i })));
-const sheet = (it, open) => `<details class="sheet k-${it.kind}" ${open ? 'open' : ''}><summary>${it.name}</summary><div class="body">${it.kind === 'lock' ? `<div id="box-${it.lock}"></div>` : ART.draw(it)}</div></details>`;
+const shown = () => (S.live.show || '').split(',').filter(Boolean);
+const sheet = (it, open) => `<details class="sheet k-${it.kind}" ${open ? 'open' : ''}><summary>${it.name}</summary><div class="body">${it.kind === 'lock' ? `<div id="box-${it.lock}"></div>` : ART.draw(it) + (solo || !C.verdict ? '' : `<button class="btn" id="sh-${it.id}" data-a="show" data-id="${it.id}">${shown().includes(it.id) ? 'Take it off the table' : 'Put it on the table for all three'}</button>`)}</div></details>`;
+const anyItem = id => C.stages.flatMap(st => SEATS.flatMap(s => st.items[s] || [])).find(i => i.id === id);
 
 function drawDesk() {
   const n = C.stages.length, end = R.stage >= n;
@@ -114,7 +116,7 @@ function lockHTML(l) {
 function drawLocks() {
   const st = C.stages[R.stage]; if (!st) { put('locks', C.verdict ? accuseHTML() : ''); put('hints', ''); return }
   const shared = st.locks.filter(l => !l.owner), boxes = st.locks.filter(l => l.owner);
-  put('locks', shared.map(lockHTML).join('') + (boxes.length ? `<h2>${esc(st.name)}</h2><p>Each of you has a locked box. The number for it is not on your own desk.</p><ul class="status">${boxes.map(l => `<li class="seat-${l.owner}"><b>${esc(l.name)}</b> ${seatName(l.owner)}<em>${R.solved[l.id] ? 'open' : 'locked'}</em></li>`).join('')}</ul>` : ''));
+  put('locks', shared.map(lockHTML).join('') + (boxes.length ? `<h2>${esc(st.shortName || st.name)}</h2><p>${esc(st.boxNote || 'Each of you has a locked box. The number for it is not on your own desk.')}</p><ul class="status">${boxes.map(l => `<li class="seat-${l.owner}"><b>${esc(l.name)}</b> ${seatName(l.owner)}<em>${R.solved[l.id] ? 'open' : 'locked'}</em></li>`).join('')}</ul>` : ''));
   boxes.forEach(l => put('box-' + l.id, lockHTML(l)));
   const open = st.locks.filter(l => !R.solved[l.id]), stuck = R.begun && S.now() - R.last > 8 * 60000;
   put('hints', `<h2>Hints</h2><p>${stuck ? '<b>You have been at this for a while. A hint is no disgrace.</b>' : 'Everybody sees a hint when one of you opens it.'}</p>` + st.locks.filter(l => open.includes(l) || R.hints[l.id]).map(l => {
@@ -123,7 +125,8 @@ function drawLocks() {
   }).join(''));
 }
 function drawFile() {
-  const facts = C.stages.slice(0, R.stage).map((_, i) => X.stages?.[C.stages[i + 1]?.id || 's5']?.fact).filter(Boolean);
+  const facts = C.stages.slice(0, R.stage).map((_, i) => X.stages?.[C.stages[i + 1]?.id || 'end']?.fact).filter(Boolean)
+    .concat(C.stages.flatMap(st => st.locks).filter(l => R.solved[l.id]).sort((a, b) => R.solved[a.id].at - R.solved[b.id].at).map(l => X.locks[l.id]?.fact).filter(Boolean));
   put('file', C.verdict ? `<h2>Case file</h2>${facts.length ? `<ul>${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p>Nothing is certain yet.</p>'}` : '');
   put('notes', R.notes.map(n => `<li class="seat-${n.s}"><span>${esc(n.text)}</span><button data-a="unnote" data-i="${n.i}" aria-label="Remove this note">×</button></li>`).join(''));
 }
@@ -131,7 +134,9 @@ function drawFile() {
 /* ---------- the dial on the table ---------- */
 const where = w => +(S.live['w_' + w.replace(' ', '')] || 0), WISH = [...GAME.wishes.F, ...GAME.wishes.T], owns = (s, w) => GAME.wishes[s]?.includes(w);
 function drawTable() {
-  const st = C.stages[R.stage]; if (!st?.dial) return put('table', '');
+  const st = C.stages[R.stage], sh = shown().map(anyItem).filter(Boolean);
+  put('onthetable', !sh.length ? '' : `<section class="tabletop"><h2>On the table<small>All three of you see these</small></h2><div class="sheets">${sh.map(i => sheet(i, true)).join('')}</div></section>`);
+  if (!st?.dial) return put('table', '');
   const num = seat === 'B', mine = num ? [] : GAME.wishes[seat];
   put('table', `<section class="tabletop"><h2>The dial, on the table<small>Everyone sees it</small></h2><p>${num ? 'You see the numbers. The other two do not. They can lay the words, you cannot. Guide them.' : 'Lay your four words: choose one, then choose a place. Your colleague lays the other four. Only the bell room sees the numbers.'}</p><div class="dialbox"><div class="dial">
   ${Array.from({ length: 8 }, (_, k) => { const p = k + 1, a = k * Math.PI / 4, w = WISH.find(x => where(x) === p), own = w && !num && owns(seat, w); return `<button id="p${p}" data-a="place" data-p="${p}" class="slot ${w ? 'seat-' + (owns('F', w) ? 'F' : 'T') : ''}" style="left:${(50 + 39 * Math.sin(a)).toFixed(1)}%;top:${(50 - 39 * Math.cos(a)).toFixed(1)}%" ${num || (w && !own && !ui.pick) ? 'disabled' : ''} aria-label="Place${num ? ' ' + p : ''}: ${w || 'empty'}">${num ? `<i>${p}</i>` : ''}${w || (num ? '' : '·')}</button>` }).join('')}<span class="hub">clockwise ↻</span></div>
@@ -140,35 +145,42 @@ function drawTable() {
 
 /* ---------- verdict ---------- */
 const V = () => C.verdict, suspect = id => V().suspects.find(s => s.id === id);
+const ANS = () => X.verdict.answers || [{ who: X.verdict.who, proofs: X.verdict.proofs, right: X.verdict.right, wrong: X.verdict.wrong }];
 function drawVerdict() {
   if (R.verdict) return drawEnd();
   ui.tab ??= 'F';
   put('desk', `<h2>${V().name}<small>All papers are on the table now</small></h2><p class="lead">${V().ask}</p><div class="people">${V().suspects.map(s => `<article><h3>${s.name}</h3><p class="soft">Room ${s.room}, ${s.job}</p><p>“${s.says}”</p></article>`).join('')}</div><p>${V().note}</p>
   <div class="tabs" role="tablist">${SEATS.map(s => `<button role="tab" id="tab${s}" data-a="tab" data-s="${s}" aria-selected="${s === ui.tab}">${seatName(s)}</button>`).join('')}</div><div class="sheets">${itemsAt(ui.tab, C.stages.length - 1).filter(i => i.kind !== 'lock' && !['tariff', 'rack', 'plate', 'bells', 'hofer', 'code', 'alphabet'].includes(i.id)).map(i => sheet(i, true)).join('')}</div>`);
 }
-const form = (id, v) => `<fieldset><legend>Who took the star?</legend>${V().suspects.map(s => `<label class="opt"><input type="radio" name="${id}" id="${id}${s.id}" value="${s.id}" ${v.who === s.id ? 'checked' : ''}> ${s.name}</label>`).join('')}</fieldset><label for="${id}p">Which paper proves that this person lied?</label><select id="${id}p"><option value="">Choose a paper</option>${Object.entries(V().proofs).map(([k, n]) => `<option value="${k}" ${v.proof === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-const joint = s => { const [who, proof] = (S.live['j_' + s] || '|').split('|'); return { who, proof } };
+const QS = () => V().q || [{ k: '', legend: 'Who took the star?', proof: 'Which paper proves that this person lied?' }];
+const full = v => QS().every(q => v?.['who' + q.k] && v?.['proof' + q.k]);
+const form = (id, v) => QS().map(q => `<fieldset><legend>${esc(q.legend)}</legend>${V().suspects.map(s => `<label class="opt"><input type="radio" name="${id + q.k}" id="${id}${q.k}${s.id}" value="${s.id}" ${v['who' + q.k] === s.id ? 'checked' : ''}> ${s.name}</label>`).join('')}</fieldset><label for="${id}p${q.k}">${esc(q.proof)}</label><select id="${id}p${q.k}"><option value="">Choose a paper</option>${Object.entries(V().proofs).map(([k, n]) => `<option value="${k}" ${v['proof' + q.k] === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join('');
+const joint = s => { const v = {}; (S.live['j_' + s] || '').split('~').forEach((part, i) => { const q = QS()[i]; if (!q) return; const [who, proof] = part.split('|'); v['who' + q.k] = who || ''; v['proof' + q.k] = proof || '' }); return v };
+const jointText = v => QS().map(q => (v['who' + q.k] || '') + '|' + (v['proof' + q.k] || '')).join('~');
+const names = v => QS().map(q => v['who' + q.k] ? suspect(v['who' + q.k]).name : 'undecided').join(', ');
 function accuseHTML() {
   if (R.verdict) return '';
   const voters = solo ? [seat0()] : SEATS, me = solo ? seat0() : seat, sealed = voters.filter(s => R.seals[s]);
-  if (!R.seals[me]) return `<h2>Your own accusation</h2><p>First decide alone, without telling the others. It stays sealed until the end.</p>${form('mine', ui.mine || {})}<button class="btn main" id="sealit" data-a="seal" ${ui.mine?.who && ui.mine?.proof ? '' : 'disabled'}>Seal it</button>`;
+  if (!R.seals[me]) return `<h2>Your own accusation</h2><p>First decide alone, without telling the others. It stays sealed until the end.</p>${form('mine', ui.mine || {})}<button class="btn main" id="sealit" data-a="seal" ${full(ui.mine) ? '' : 'disabled'}>Seal it</button>`;
   if (sealed.length < voters.length) return `<h2>Sealed</h2><p>Waiting for ${voters.filter(s => !R.seals[s]).map(s => seatName(s).toLowerCase()).join(' and ')}.</p>`;
-  const all = voters.map(joint), same = all.every(j => j.who && j.proof && j.who === all[0].who && j.proof === all[0].proof);
-  return `<h2>Your joint answer</h2><p>${solo ? 'Now give Madame Carrel your answer. You have one chance.' : 'Now talk. Madame Carrel accepts one name, and only if all three of you agree. You have one chance.'}</p>${form('ours', joint(me))}<ul class="status">${voters.map(s => { const j = joint(s); return `<li class="seat-${s}"><b>${seatName(s)}</b> ${j.who ? esc(suspect(j.who).name) : 'undecided'}<em>${j.proof ? V().proofs[j.proof] : ''}</em></li>` }).join('')}</ul><button class="btn main" id="final" data-a="final" ${same ? '' : 'disabled'}>${same ? 'This is our answer' : solo ? 'Choose a name and a paper' : 'You do not agree yet'}</button>`;
+  const all = voters.map(joint), same = all.every(j => full(j) && jointText(j) === jointText(all[0]));
+  return `<h2>Your joint answer</h2><p>${solo ? 'Now give Madame Carrel your answer. You have one chance.' : 'Now talk. Madame Carrel accepts one name, and only if all three of you agree. You have one chance.'}</p>${form('ours', joint(me))}<ul class="status">${voters.map(s => { const j = joint(s); return `<li class="seat-${s}"><b>${seatName(s)}</b> ${esc(names(j))}<em>${QS().map(q => j['proof' + q.k] ? V().proofs[j['proof' + q.k]] : '').filter(Boolean).join(', ')}</em></li>` }).join('')}</ul><button class="btn main" id="final" data-a="final" ${same ? '' : 'disabled'}>${same ? 'This is our answer' : solo ? 'Choose a name and a paper' : 'You do not agree yet'}</button>`;
 }
 const seat0 = () => 'F';
 function report() {
   const v = X.verdict, hints = Object.entries(R.hints), L = [`Test report: ${C.title}`, `Total time: ${dur((R.verdict?.at || S.now()) - R.begun)}`];
   C.stages.forEach((st, i) => { L.push(`${st.name}: ${dur((R.stageAt[i + 1] || S.now()) - R.stageAt[i])}`); st.locks.forEach(l => L.push(`  ${l.name}: wrong tries ${R.tries.filter(t => t.l === l.id && !t.ok).length}, hints ${R.hints[l.id] || 0}`)) });
-  L.push(`Verdict: ${dur(R.verdict.at - R.stageAt.at(-1))}, ${R.verdict.who === v.who ? 'right' : 'wrong'} person, ${v.proofs.includes(R.verdict.proof) ? 'right' : 'wrong'} proof`, `Sealed alone and right: ${Object.values(R.seals).filter(s => s.who === v.who).length} of ${Object.keys(R.seals).length}`);
+  L.push(`Verdict: ${dur(R.verdict.at - R.stageAt.at(-1))}, ` + ANS().map((a, i) => `${R.verdict['who' + QS()[i].k] === a.who ? 'right' : 'wrong'} person, ${a.proofs.includes(R.verdict['proof' + QS()[i].k]) ? 'right' : 'wrong'} proof`).join('; '), `Sealed alone and right: ${Object.values(R.seals).filter(s => s.who === ANS()[0].who).length} of ${Object.keys(R.seals).length}`);
   Object.values(R.surveys).forEach(s => L.push(`${seatName(s.s)}: difficulty ${s.hard}/5, waiting ${s.wait}, best ${s.best}, weakest ${s.worst}${s.text ? `, says: ${s.text}` : ''}`)); return L.join('\n');
 }
 function drawEnd() {
-  const v = X.verdict, right = R.verdict.who === v.who, proof = v.proofs.includes(R.verdict.proof), hints = Object.values(R.hints).reduce((a, b) => a + b, 0), stars = (right ? 3 : 0) + (right && proof ? 1 : 0) + (right && hints <= 3 ? 1 : 0);
+  const v = X.verdict, A = ANS(), ok = A.map((a, i) => R.verdict['who' + QS()[i].k] === a.who), proofs = A.every((a, i) => a.proofs.includes(R.verdict['proof' + QS()[i].k]));
+  const right = ok[0], hints = Object.values(R.hints).reduce((a, b) => a + b, 0);
+  const stars = (right ? 3 : 0) + ok.slice(1).filter(Boolean).length + (right && proofs ? 1 : 0) + (A.length === 1 && right && hints <= 3 ? 1 : 0);
   const parts = C.stages.map(s => s.name).concat('The verdict'), sel = (id, lab, o) => `<label for="${id}">${lab}</label><select id="${id}">${o.map(([a, b]) => `<option value="${a}">${b}</option>`).join('')}</select>`;
-  put('desk', `<section class="end"><h2>${esc(right ? v.right : v.wrong)}</h2><p class="stars" aria-label="${stars} of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5 - stars)}</span></p>${v.story.map(p => `<p>${esc(p)}</p>`).join('')}
+  put('desk', `<section class="end">${A.map((a, i) => `<h2>${esc(ok[i] ? a.right : a.wrong)}</h2>`).join('')}<p class="stars" aria-label="${stars} of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5 - stars)}</span></p>${v.story.map(p => `<p>${esc(p)}</p>`).join('')}
   <h3>And the other five?</h3><ul>${v.others.map(([n, t]) => `<li><b>${n}</b> ${esc(t)}</li>`).join('')}</ul>
-  <h3>Your sealed accusations</h3><ul>${Object.values(R.seals).map(s => `<li><b>${esc(solo ? 'You' : S.seats[s.s]?.name || seatName(s.s))}</b> named ${esc(suspect(s.who).name)}${s.who === v.who ? (solo ? ', and were right.' : ', and was right.') : '.'}</li>`).join('')}</ul>
+  <h3>Your sealed accusations</h3><ul>${Object.values(R.seals).map(s => `<li><b>${esc(solo ? 'You' : S.seats[s.s]?.name || seatName(s.s))}</b> named ${esc(names(s))}${s.who === A[0].who ? (solo ? ', and were right.' : ', and was right.') : '.'}</li>`).join('')}</ul>
   <p>${dur(R.verdict.at - R.begun)}, ${hints} ${hints === 1 ? 'hint' : 'hints'}, ${(n => n + (n === 1 ? ' wrong try' : ' wrong tries'))(R.tries.filter(t => !t.ok).length)}.</p><p class="lead">${esc(v.teaser)}</p></section>`);
   put('locks', ''); $('#main').className = 'ended';
   if (!$('#survey')) put('table', `<section class="survey"><h2>How was it?</h2>${R.surveys[seat] ? '<p>Thank you. Your answers are in the report.</p>' : `<form id="survey">${sel('sv-hard', 'How difficult was it?', [[1, '1, far too easy'], [2, '2, a little easy'], [3, '3, just right'], [4, '4, a little hard'], [5, '5, far too hard']])}${sel('sv-wait', 'How often did you sit and wait?', [['never', 'Never'], ['sometimes', 'Sometimes'], ['often', 'Often']])}${sel('sv-best', 'Best part', parts.map(p => [p, p]))}${sel('sv-worst', 'Weakest part', parts.map(p => [p, p]))}<label for="sv-text">Anything else?</label><textarea id="sv-text" rows="3" maxlength="600"></textarea><button class="btn main">Send my answers</button></form>`}</section>`);
@@ -185,20 +197,21 @@ function update() {
   if (ui.view !== 'play') return;
   const end = R.stage >= C.stages.length;
   put('line', S.connected && !S.error ? '' : `<p class="lost">${S.error ? 'The game server refused the connection: ' + esc(S.error) : 'Connection lost. Trying again. Nothing is lost.'}</p>`);
-  put('where', end ? (R.verdict ? 'The end' : C.verdict ? 'The verdict' : 'Done') : `${C.stages[R.stage].name}, part ${R.stage + 1} of ${C.stages.length + (C.verdict ? 1 : 0)}`);
+  const st0 = C.stages[R.stage], open0 = st0 && st0.locks.filter(l => !R.solved[l.id]).length;
+  put('where', end ? (R.verdict ? 'The end' : C.verdict ? 'The verdict' : 'Done') : st0.locks.length > 2 ? `${st0.name} — ${st0.locks.length - open0} of ${st0.locks.length} open` : `${st0.name}, part ${R.stage + 1} of ${C.stages.length + (C.verdict ? 1 : 0)}`);
   put('who', SEATS.map(s => solo ? `<button id="sw${s}" data-a="seat" data-s="${s}" class="seat-${s}" aria-pressed="${s === seat}">${seatName(s)}</button>` : `<span class="seat-${s} ${S.seats[s]?.on ? 'on' : ''}"><b>${esc(S.seats[s]?.name || '')}</b> ${seatName(s)}${S.seats[s]?.on ? '' : ', away'}</span>`).join(''));
   put('clock', `${mins((R.verdict?.at || S.now()) - R.begun)} min`);
   drawDesk(); drawTable2(end); drawLocks2(end); drawFile(); turnPlate();
   R.tries.slice(ui.said).forEach(t => { if (t.ok) { strike(660, 1.2, 0, .18); strike(990, 1.4, .16, .18) } if (t.s !== seat) toast(`${seatName(t.s)} tried ${[...t.c].join(' ')}: ${t.msg}`) }); ui.said = R.tries.length;
   story(end);
 }
-function drawTable2(end) { if (!end) drawTable(); else if (!R.verdict) put('table', '') }
+function drawTable2(end) { if (!end) drawTable(); else if (!R.verdict) { put('table', ''); put('onthetable', '') } }
 function drawLocks2(end) { if (!(end && R.verdict)) drawLocks() }
 function story(end) {
   const seen = store.get(seenKey()); if (seen === null || $('#card').open || +seen >= R.stage) return;
   const n = R.stage, done = () => { store.set(seenKey(), String(n)); update() };
   if (!C.verdict) return card('The safe opens', X.after.map(esc), 'Back to the start', () => { done(); location.href = location.pathname });
-  const s = X.stages[end ? 's5' : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
+  const s = X.stages[end ? (X.stages.end ? 'end' : 's5') : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
   scrollTo(0, 0); card(s.title, s.text.map(esc).concat(fresh.length ? [`<b>New on your desk:</b> ${fresh.join(', ')}.`] : []), 'Go on', done);
 }
 const turnPlate = () => { const p = $('#plate'), k = $('#sketch'); if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)`; if (k) k.style.transform = `rotate(${(ui.sketch || 0) * 90}deg)` };
@@ -217,16 +230,17 @@ const ACT = {
   hint: d => { if (ui.confirm !== d.l) { ui.confirm = d.l; return update() } ui.confirm = null; send({ t: 'hint', l: d.l, n: (R.hints[d.l] || 0) + 1, s: seat }) },
   unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch = (ui.sketch || 0) + 1; turnPlate() }, ring: d => ringBells(+d.v),
   pick: d => { ui.pick = ui.pick === d.w ? null : d.w; update() },
+  show: d => { const l = shown(), i = l.indexOf(d.id); i < 0 ? l.push(d.id) : l.splice(i, 1); S.set('show', l.join(',')) },
   place: d => { const p = +d.p, w = WISH.find(x => where(x) === p), key = x => 'w_' + x.replace(' ', '');
     if (!ui.pick) { if (w && owns(seat, w)) S.set(key(w), 0); return } if (w && !owns(seat, w)) return toast('Your colleague’s word lies there. Ask them to move it.');
     const from = where(ui.pick), x = ui.pick; ui.pick = null; if (w && w !== x) S.set(key(w), from); S.set(key(x), p) },
   spin: () => WISH.forEach(w => where(w) && S.set('w_' + w.replace(' ', ''), where(w) % 8 + 1)),
-  seal: () => send({ t: 'seal', s: solo ? seat0() : seat, ...ui.mine }), final: () => { const j = joint(solo ? seat0() : seat); send({ t: 'verdict', ...j, s: seat }) },
+  seal: () => send({ t: 'seal', s: solo ? seat0() : seat, ...ui.mine }), final: () => send({ t: 'verdict', ...joint(solo ? seat0() : seat), s: seat }),
   report: () => copy($('#reptext').value, $('#reptext'))
 };
 const turn = (d, by) => S.set(`r_${d.l}_${d.i}`, (+(S.live[`r_${d.l}_${d.i}`] ?? 0) + by) % 10);
 addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b && !b.disabled && S) { if (b.dataset.a !== 'hint') ui.confirm = null; ACT[b.dataset.a]?.(b.dataset) } });
-addEventListener('change', e => { const m = e.target.id?.match(/^(mine|ours)/)?.[1]; if (!m) return; const v = { who: $(`input[name=${m}]:checked`)?.value || '', proof: $(`#${m}p`).value }; if (m === 'mine') { ui.mine = v; update() } else S.set('j_' + (solo ? seat0() : seat), v.who + '|' + v.proof) });
+addEventListener('change', e => { const m = e.target.id?.match(/^(mine|ours)/)?.[1]; if (!m) return; const v = {}; QS().forEach(q => { v['who' + q.k] = $(`input[name=${m + q.k}]:checked`)?.value || ''; v['proof' + q.k] = $(`#${m}p${q.k}`).value }); if (m === 'mine') { ui.mine = v; update() } else S.set('j_' + (solo ? seat0() : seat), jointText(v)) });
 setInterval(() => S && ui.view === 'play' && !R.verdict && update(), 20000);
 
 const room = q.get('room'); room ? enter(q.get('mode') === 'online' ? 'online' : 'local', room.replace(/[^a-z0-9-]/g, ''), q.get('case')) : lobby();

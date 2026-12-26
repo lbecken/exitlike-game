@@ -1,5 +1,5 @@
 /* Solves every puzzle from the players' papers and tests each answer for uniqueness and for needing every desk. */
-import '../game/content.js'; import '../game/hash.js'; import '../game/sealed.js'; import sol from './solutions.mjs'; import { grille } from './build.mjs';
+import '../game/content.js'; import '../game/main-case.js'; import '../game/hash.js'; import '../game/sealed.js'; import sol from './solutions.mjs'; import { grille } from './build.mjs';
 let bad = 0; const uniq = a => [...new Set(a)];
 const test = (name, ok, info = '') => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'FAIL  ') + name + (info !== '' ? '  ' + info : '')); };
 const P = GAME.cases.prologue, item = (id, c = P) => c.stages.flatMap(s => Object.values(s.items).flat()).find(i => i.id === id);
@@ -67,6 +67,51 @@ only('dispatch box', [GAME.bellCode.split(' ').map(g => GAME.morse.indexOf(g)).j
 { // verdict: the proof works with the corrected clock, and seems to fail without it
   const key = item('signs').data.rows.find(s => s[0] === 4)[1], m = item('disc').data.stamps.filter(s => s[1] === key).map(s => s[0]);
   test('verdict: boiler room stamped once, inside his story only when the clock is corrected', m.length === 1 && m[0] > 30 && m[0] - 6 < 30, `9:${m[0]} by the disc, 9:${m[0] - 6} true`);
+}
+/* ================= the main case ================= */
+const n3 = n => String(n).padStart(3, '0');
+const M = GAME.cases.main, mi = id => M.stages.flatMap(st => Object.values(st.items).flat()).find(i => i.id === id), row = (id, i) => mi(id).data.rows[i];
+const txt = id => JSON.stringify(mi(id).data), has = (id, needle) => txt(id).includes(needle);
+console.log('');
+{ // how many slept in the house
+  const guests = mi('guests').data.rows.filter(r => !String(r[2]).startsWith('awaited')).length;
+  const rota = mi('rota').data.rows.map(r => r[0]), down = mi('station').data.rows.find(r => r[1] === 'down')[2];
+  const left = rota.filter(n => down.includes(n.split(' ').slice(-2).join(' ')) || down.includes(n));
+  only('main: first drawer', [n3(guests + rota.length - left.length)], A.count);
+  test('  the two who went down are on the rota', left.length === 2, left.join(' and '));
+  need('front desk (the guest list)', [rota.length - left.length, guests + rota.length - left.length]);
+  need('bell room (the rota)', [guests, guests + rota.length - left.length]);
+  need('telegraph (who travelled)', [guests + rota.length, guests + rota.length - left.length, guests + 1 + rota.length - left.length]);
+}
+{ // keys written up but never turned
+  const ST = ['library', 'winter garden', 'great hall', 'boiler room', 'kitchen', 'terrace door'], extra = ['CHAPEL', 'SKI ROOM'];
+  const order = mi('order').data.text, more = extra.filter(e => order.includes(e)).length;
+  const claimed = mi('round2').data.rows.map(r => { const n = ST.filter(x => r[1].includes(x)).length; return n || ST.length + more });
+  const night = mi('disc2').data.stamps.filter(([h]) => h < 26);
+  only('main: second drawer', [n3(claimed.reduce((a, b) => a + b, 0) - night.length)], A.rounds);
+  test('  the book claims four rounds', claimed.length === 4, claimed.join('+'));
+  test('  the disc stops in the night and starts again in the morning', night.length === 12 && mi('disc2').data.stamps.length > night.length, night.length + ' of ' + mi('disc2').data.stamps.length);
+  need('front desk (the book)', [night.length, claimed.reduce((a, b) => a + b, 0) - night.length]);
+  need('bell room (the disc)', [claimed.reduce((a, b) => a + b, 0), claimed.reduce((a, b) => a + b, 0) - night.length]);
+  need('telegraph (the standing order)', [ST.length * 4 - night.length, claimed.reduce((a, b) => a + b, 0) - night.length]);
+}
+{ // who cannot be placed at twenty past eleven
+  const placed = [['Vaury', 203, 'T', 'phone', '11:14'], ['Barantsova', 207, 'F', 'chits', '11:22 pm'], ['Halm', 210, 'F', 'eugen', 'from eleven until a little after midnight'],
+    ['Brenner', 214, '', '', ''], ['Pelham', 218, 'B', 'strip', '"w":6'], ['Rieder', 0, 'B', 'disc2', '23,18'], ['Kreis', 0, 'B', 'dumb', '11:30 pm'], ['Gassner', 0, 'F', 'cert', '11:00 to 11:45'],
+    ['Toni', 0, 'B', 'rota', 'attic'], ['Lotte', 0, 'B', 'rota', 'attic'], ['Emil Burri', 0, 'B', 'rota', 'attic'], ['Eugen Burri', 0, 'F', 'eugen', 'in the hall from ten'], ['Frau Moll', 0, 'B', 'dumb', '11:20 pm']];
+  placed.forEach(([who, , , id, needle]) => id && test('  ' + who + ' is placed by ' + id, has(id, needle.replace(/,/g, ', ')) || txt(id).includes(needle), ''));
+  test('  thirteen people, as the first drawer says', placed.length === +A.count, placed.length);
+  const open = d => placed.filter(x => !x[3] || x[2] === d).map(x => x[1]).filter(Boolean);
+  only('main: third drawer', [placed.filter(x => !x[3])[0][1]], A.quarter);
+  ['F', 'B', 'T'].forEach(d => need(`${{ F: 'front desk', B: 'bell room', T: 'telegraph' }[d]} (who it places)`, open(d).length > 1 ? open(d) : [0, 1]));
+}
+{ // which room asked for a doctor
+  const plate = Object.fromEntries(mi('plate2').data.rows.map(([n, w]) => [w, n])), wires = Object.fromEntries(mi('wirecard').data.rows);
+  const hit = mi('strip').data.marks.filter(m => m.p === plate.Doctor);
+  only('main: fourth drawer', hit.map(m => wires[m.w]), A.doctor);
+  need('telegraph (the new word plate)', uniq(mi('strip').data.marks.map(m => wires[m.w])).filter(Boolean));
+  need('front desk (the card of wires)', uniq(mi('strip').data.marks.map(m => m.w)));
+  test('  one wire on the strip is on no card', mi('strip').data.marks.some(m => !wires[m.w]), 'wire ' + mi('strip').data.marks.find(m => !wires[m.w]).w);
 }
 { // sealed file matches
   const S = JSON.parse(Buffer.from(SEALED, 'base64').toString('utf8'));

@@ -1,0 +1,36 @@
+/* SPOILERS: the main case. See case.md for the whole truth. */
+export default {
+  locks: {
+    count: { ok: '013',
+      near: { 15: 'Two of those you counted spent the night in the valley.', 14: 'One of those you counted never reached the hotel.', 12: 'One short. The dead man was in the house too.', 11: 'Two short.', 10: 'Several short.' },
+      hints: ['You have everything you need: the guest list at the front desk, the staff rota in the bell room, and the valley station’s register of who travelled.',
+        'Two kinds of people must come off the list, and both are written down in the valley: a guest who never arrived, and those who went down on the last car.',
+        'Five guests were upstairs: 203, 207, 210, 214 and 218. Of the ten names on the rota, Zilli and Netti Ott went down at a quarter past eight with Madame Carrel.'],
+      solution: 'Five guests, because Mr Steiner never came up, and eight of the ten staff, because the two kitchen maids went down on the last car. Five and eight make thirteen.',
+      fact: 'Thirteen people were in the house that night: five guests and eight of the staff.' },
+    rounds: { ok: '016',
+      near: { 12: 'That is how many keys he did turn.', 28: 'That is how many keys his book claims.', 22: 'You have counted the rounds before midnight as eight stations too.', 6: 'Count what the book claims, not what is left.', 18: 'Three of the stamps on the disc belong to the morning round.' },
+      hints: ['You need the round book at the front desk, the disc and the signs for the stations, and Madame Carrel’s standing order from the valley.',
+        'The book writes the first two rounds out in full and then says “round as ordered”. The standing order of nine o’clock says what that means after midnight.',
+        'Six stations at eleven, six at twelve, and eight at one and at two because of the avalanche: twenty-eight keys claimed. Now count the stamps on the disc that fall in the night.'],
+      solution: 'The book claims 6 + 6 + 8 + 8 = 28 keys. The disc carries twelve stamps for the night, the last at about half past twelve, and then nothing until the six o’clock round. 28 − 12 = 16.',
+      fact: 'No station key was turned between half past twelve and six in the morning. Everything the night porter wrote after that he wrote without leaving his chair.' },
+    quarter: { ok: '214',
+      near: { 218: 'Something was turned in that room at eighteen minutes past eleven.', 210: 'The night waiter had him in his eye by the fire.', 207: 'She signed for her supper at twenty-two minutes past.', 203: 'She was on the telephone until twenty-three minutes past.', 216: 'Nobody slept in that room at all.' },
+      hints: ['Everything you need is on the three desks: the waiter’s chits and what he says, the drum’s strip, the dumbwaiter book and the disc, and the telephone register.',
+        'Take the thirteen one at a time and ask which paper puts them somewhere at twenty past eleven. The staff are the easy ones.',
+        'Vaury is on the telephone, the Countess is signing for supper, Halm is by the fire, the doctor has hot water sent down at ten past and at half past, Rieder’s disc stamps the cellars, and the attic three vouch for one another. That leaves two rooms, and one of them turned its dial at eighteen minutes past.'],
+      solution: 'Room 218’s dial was turned at 11:18, which puts somebody in that room. Nothing whatever places the man in 214 after his telephone call ended at eight minutes past eleven. The answer is 214.',
+      fact: 'At twenty past eleven every person in the house can be placed by a record except Brenner. Room 218’s dial was turned at 11:18.' },
+    doctor: { ok: '207',
+      near: { 214: 'That room asked for champagne at one and for the police at two.', 203: 'That is wire 1.', 218: 'That is wire 6.', 216: 'Nobody was in that room.' },
+      hints: ['The strip is in the bell room, the new word plate came from the maker to the telegraph office, and the card of wires is screwed to the inside of the bell-room door, which the front desk can read to you.',
+        'The drum writes by wire, not by room, and the wires were numbered as they were laid. On the new plate, which has been in the house since 3 January, number 6 is the Doctor.',
+        'At twenty past two, wire 3 is drawn across number 6. Now ask the front desk which room wire 3 belongs to.'],
+      solution: 'At 2:20 the strip shows wire 3 at number 6. The new plate makes 6 the Doctor, and the electrician’s card makes wire 3 room 207.',
+      fact: 'Room 214 was turned to Champagne at one o’clock and to Police at two. At twenty past two room 207 asked for a doctor, and wire 11, which is on no card, was pressed at two minutes past one.' }
+  },
+  stages: {},
+  after: ['That is as far as the case is built. Act 2 and act 3 are still on the drawing board.',
+    'What you have so far: the night porter stopped walking at half past twelve, nobody can place Brenner after eight minutes past eleven, and two rooms turned their dials in the small hours.']
+};

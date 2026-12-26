@@ -1,11 +1,11 @@
-import fs from 'node:fs'; import '../game/content.js'; import sol from './solutions.mjs'; import '../game/hash.js';
+import fs from 'node:fs'; import '../game/content.js'; import '../game/main-case.js'; import sol from './solutions.mjs'; import '../game/hash.js';
 const out = {};
 for (const [cid, c] of Object.entries(sol)) {
   const locks = {};
   for (const [id, l] of Object.entries(c.locks)) {
     const near = {};
     for (const [k, v] of Object.entries(l.near || {})) for (const code of k === 'grille' ? grille().slice(0) : [k]) near[HASH(id + ':' + code)] = v;
-    locks[id] = { ok: HASH(id + ':' + l.ok), near, hints: l.hints, solution: l.solution };
+    locks[id] = { ok: HASH(id + ':' + l.ok), near, hints: l.hints, solution: l.solution, fact: l.fact };
   }
   out[cid] = { ...c, locks };
 }
