@@ -152,12 +152,13 @@ console.log('');
   const board = mi('rack2').data.rows.filter(r => r[1].startsWith('gone')).map(r => r[0]);
   const slept = mi('house').data.rows.filter(r => String(r[1]).includes('slept in')).map(r => r[0]);
   const came = mi('guests').data.rows.filter(r => !String(r[2]).startsWith('awaited')).map(r => r[0]);
-  const gone = board.filter(r => !slept.includes(r));
-  only('act 3: eighth drawer', gone.filter(r => !txt('station').includes('room ' + r)), A.key);
+  const gone = board.filter(r => !slept.includes(r)), says = (id, col) => r => mi(id).data.rows.some(x => String(x[col]).includes(String(r))), told = r => says('station', 2)(r) || says('cash', 1)(r);
+  only('act 3: eighth drawer', gone.filter(r => !told(r)), A.key);
   const lent = txt('station');
   need('bell room (which beds were slept in)', board);
-  need('telegraph (what went down the mountain)', gone);
-  test('  the telegraph explains the other empty hook', gone.some(r => lent.includes('room ' + r)), gone.join(' and '));
+  need('telegraph (what went down the mountain)', gone.filter(r => !says('cash', 1)(r)));
+  need('bell room (the cash book)', gone.filter(r => !says('station', 2)(r)));
+  test('  every other empty hook is explained by some paper', gone.filter(r => told(r)).length === gone.length - 1, gone.map(r => r + (told(r) ? ' explained' : ' NOT')).join(', '));
   need('front desk (the board)', slept.concat([0]));
 }
 { // act 3: the push that is on no card
