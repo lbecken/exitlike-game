@@ -7,3 +7,4 @@ One folder per game. They hold the full solutions. **If you want to play, stop h
 - `hotel/build.mjs`: encodes them into `game/sealed.js`. Run `node SPOILERS/hotel/build.mjs` after every edit.
 - `hotel/play-main.mjs`: the same for the main case.
 - `hotel/check.mjs`: solves every puzzle from the players' papers alone, and fails if one has no answer, more than one answer, or can be solved without one of the three desks.
+- `night/solutions.mjs`, `night/build.mjs`, `night/check.mjs`, `night/play.mjs`: the same four for Five Minutes of Night. Its solutions file begins with the whole truth of the case.

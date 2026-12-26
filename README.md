@@ -16,7 +16,17 @@ A cooperative mystery for three people in three places, talking on a call. Each 
 
 ## Five Minutes of Night — one player
 
-An island camp in 1919, an eclipse, and a death in the dark. One player, about an hour, and no second service to set up. Still being built.
+Ilha de Santa Perpétua, 29 May 1919. For five minutes the moon covers the sun, and when the light comes back the leader of the expedition is dead at the foot of the pier. Every one of the six others was alone at an instrument, and every instrument on the island was writing while it happened.
+
+Two acts, six locks and one name to give, about an hour. It needs no second service: nothing leaves the computer it is played on.
+
+```bash
+node SPOILERS/night/check.mjs
+```
+
+```bash
+node SPOILERS/night/play.mjs
+```
 
 **Do not open `SPOILERS/` if you want to play.** It holds all solutions, and now the whole plot of the main case as well.
 

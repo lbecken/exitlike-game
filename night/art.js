@@ -1,0 +1,79 @@
+/* The papers, plates and instruments of Five Minutes of Night. The toolkit comes from engine/art.js. */
+{
+const { table, note, T } = ART;
+const hm = s => `${Math.floor(s / 3600) || 2}\u2009h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}\u2009m ${String(s % 60).padStart(2, '0')}\u2009s`;
+const clock = s => `2 h ${String(Math.floor(s / 60)).padStart(2, '0')} m ${String(s % 60).padStart(2, '0')} s`;
+
+/* the check field, as it stands on the May plate, and the same stars on the January plate.
+   The January plate was taken with a longer glass, so its scale is not the same;
+   and one star on it is not where it should be at all. */
+const sky = () => GAME.cases.night.stages[1].table;
+const STARS = () => sky().stars;
+const JAN = () => { const { scale, tx, ty, moved } = sky().jan; return STARS().map(([n, x, y]) => { const o = moved[n] || [0, 0]; return [n, (x - tx) / scale + o[0], (y - ty) / scale + o[1]] }) };
+const field = (list, cls) => `<svg class="plate ${cls}" viewBox="0 0 600 400" role="img" aria-label="A photographic plate of a star field: ${list.length} numbered stars on a dark ground."><rect width="600" height="400" fill="#0a1016"/>
+  ${list.map(([n, x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n % 3 ? 4.5 : 6}" fill="#f2f7ff"/><text x="${(x + 11).toFixed(1)}" y="${(y + 5).toFixed(1)}" font-size="15" fill="#9fc4d8">${n}</text>`).join('')}</svg>`;
+
+ART.add({
+  /* the wireless tape: Greenwich coming in above, Mr Dunne's own stroke going out below */
+  tape: d => {
+    const W = 520, L = 56, w = W - L - 14, x = t => L + (t - d.from) / (d.to - d.from) * w;
+    let s = '';
+    for (let t = d.from; t <= d.to; t += 10) s += `<path d="M${x(t).toFixed(1)} 34V${t % 60 ? 40 : 128}" stroke="#ded7bd" stroke-width="${t % 60 ? .8 : 1.6}"/>`;
+    d.inmarks.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} 44V74" stroke="#1d3b47" stroke-width="4" stroke-linecap="round"/>` + (lab ? T(x(t), 26, lab, t > d.to - 60 ? 'end' : 'start', 13, 500) : '') });
+    d.out.forEach(t => { s += `<path d="M${x(t).toFixed(1)} 96V126" stroke="#a3200f" stroke-width="3" stroke-linecap="round"/>` });
+    return `<p>${d.note || ''}</p><svg class="tape" viewBox="0 0 ${W} 170" role="img" aria-label="A paper tape. Above, the Greenwich signal: a stroke at every minute from the start of the signal to its end. Below, ten shorter strokes in another hand. Written across it: ${d.stamp}"><rect x="0" y="12" width="${W}" height="134" fill="#fbfaf3" stroke="#c9c2a8"/>${s}
+      ${T(L, 86, 'Greenwich, in', 'start', 12, 700)}${T(L, 140, 'ours, out', 'start', 12, 700)}
+      <text x="${W - 14}" y="160" text-anchor="end" font-size="14" class="hand">${d.stamp}</text></svg>`;
+  },
+
+  /* the photometer drum: the pen rides on the light */
+  trace: d => {
+    const W = 520, H = 230, L = 46, w = W - L - 14, x = t => L + (t - d.start) / d.span * w;
+    const hi = 54, lo = 176;
+    let s = '';
+    for (let t = Math.ceil(d.start / 10) * 10; t <= d.start + d.span; t += 10) s += `<path d="M${x(t).toFixed(1)} ${t % 60 ? 42 : 36}V190" stroke="#e4ddc4" stroke-width="${t % 60 ? .7 : 1.4}"/>` + (t % 60 ? '' : T(x(t), 30, clock(t).replace(' s', ''), 'middle', 12, 700));
+    s += `<path d="M${L} ${hi}H${x(d.dark[0]) - 6}Q${x(d.dark[0])} ${hi} ${x(d.dark[0]) + 3} ${lo}H${x(d.dark[1]) - 3}Q${x(d.dark[1])} ${lo} ${x(d.dark[1]) + 6} ${hi}H${W - 14}" fill="none" stroke="#1d3b47" stroke-width="2.6"/>`;
+    d.marks.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} 196v14" stroke="#a3200f" stroke-width="2"/>` + T(x(t), 224, `${lab}${t === d.dark[0] ? ', ' + clock(t) : ''}`, t > d.start + d.span / 2 ? 'end' : 'start', 13, 700) });
+    d.pricks.forEach(([t, lab], i) => { s += `<circle cx="${x(t).toFixed(1)}" cy="${lo}" r="4.5" fill="none" stroke="#a3200f" stroke-width="2"/>` + T(x(t), lo - 10, lab.replace(/\D/g, ''), 'middle', 13, 700) });
+    return `<p>${d.note || ''} The pen writes by the camp clock, like everything else here. The pricks stand at ${d.pricks.map(([t, lab]) => `${lab}, ${clock(t)}`).join('; and ')}.</p><svg class="trace" viewBox="0 0 ${W} ${H}" role="img" aria-label="A drum trace of the light. It runs high, falls steeply at ${clock(d.dark[0])}, stays at the bottom, and rises again. Two circles are pricked on the low part: ${d.pricks.map(([t, l]) => l + ' at ' + clock(t)).join(', ')}."><rect x="0" y="12" width="${W}" height="182" fill="#fbfaf3" stroke="#c9c2a8"/>${s}</svg>`;
+  },
+
+  /* the camp, ruled in squares of twenty-five paces */
+  campplan: d => {
+    const px = 46, py = 30, sq = 46; // one square on the paper is one square of paces
+    const st = (n, cx, cy, lab) => { const x = px + cx * sq, y = py + cy * sq; return `<circle cx="${x}" cy="${y}" r="15" fill="#a3200f"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n}</text><text x="${x}" y="${y - 22}" text-anchor="middle" font-size="14" fill="#13262d">${lab}</text>` };
+    let grid = '';
+    for (let i = 0; i <= 10; i++) grid += `<path d="M${px + i * sq} ${py}V${py + 7 * sq}" stroke="#cfe0dd"/><path d="M${px} ${py + i * sq % (7 * sq + 1)}H${px + 10 * sq}" stroke="#cfe0dd"/>`;
+    for (let j = 0; j <= 7; j++) grid += `<path d="M${px} ${py + j * sq}H${px + 10 * sq}" stroke="#cfe0dd"/>`;
+    return `<p>Drawn by Mr Veale, ruled in squares of ${d.pace} paces. The pier is below the cliff; the path down it is counted in the squares like everything else.</p>
+    <svg class="plan" viewBox="0 0 560 290" role="img" aria-label="The camp on the plateau, ruled in squares of twenty-five paces. Station 1 the astrographic camera, 2 the spectrograph, 3 the chronometer tent, 4 the four-inch camera, 5 the coelostat drive, 6 the photometer and the count, 7 the pier. Station 4 stands three squares from the pier; every other instrument is further off.">
+      <rect width="560" height="290" fill="#eef6f4"/>${grid}
+      <path d="M${px} ${py + 4.5 * sq}h${10 * sq}" stroke="#7fa6a0" stroke-width="3" stroke-dasharray="7 5"/>${T(px + 8, py + 4.5 * sq - 8, 'the cliff', 'start', 14)}
+      <path d="M${px} ${py + 6.1 * sq}h${10 * sq}" stroke="#5fb4c6" stroke-width="12"/>${T(px + 10 * sq, py + 6.1 * sq + 26, 'the sea', 'end', 14)}
+      ${d.stations.map(s2 => st(...s2)).join('')}</svg>`;
+  },
+
+  /* the eight plates from the four-inch camera */
+  plates: d => `<p>${d.note}</p><div class="cards">${d.rows.map(r => `<div class="card2"><svg viewBox="0 0 150 115" role="img" aria-label="Plate ${r.n}, notched ${r.notch === 'edge' ? 'along the edge' : 'at the corner'}, ${r.corona ? 'with the corona' : 'with no corona at all'}, ${r.stars} stars">
+    <rect width="150" height="115" fill="#0a1016"/>
+    ${r.corona ? `<circle cx="75" cy="52" r="26" fill="#eaf7fb" opacity=".22"/><circle cx="75" cy="52" r="19" fill="#f6fcff"/><circle cx="75" cy="52" r="15" fill="#0a1016"/>` : ''}
+    ${Array.from({ length: r.stars }, (_, i) => { const a = (i * 2.399) % 6.283, rr = 20 + (i * 13) % 42, x = 75 + rr * Math.cos(a) * 1.5, y = 52 + rr * Math.sin(a) * 0.9; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="#eef4ff"/>` }).join('')}
+    ${r.notch === 'edge' ? '<path d="M0 46l10 9-10 9Z" fill="#f8faf6"/>' : '<path d="M0 0l16 0-16 16Z" fill="#f8faf6"/>'}
+    <text x="75" y="106" text-anchor="middle" font-size="15" font-weight="700" fill="#9fc4d8">${r.n}</text></svg></div>`).join('')}</div>`,
+
+  checkmay: () => `<p>The check field, photographed here on the island in May with the four-inch glass.</p>${field(STARS(), 'may')}`,
+  checkjan: () => `<p>The same field, photographed at Greenwich in January.</p>${field(JAN(), 'jan')}`
+});
+
+/* the picture in the lobby */
+Object.assign(ART, {
+  eclipse: () => `<svg class="hall" viewBox="0 0 960 520" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="A total eclipse over a dark sea: a black disc ringed with white light">
+    <rect x="-3000" y="-2000" width="7000" height="2520" fill="#05131c"/>
+    ${[...Array(60)].map((_, i) => { const x = (i * 137.5) % 960, y = (i * 83.3) % 360; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i % 7 ? 1.3 : 2.1}" fill="#dff2f8" opacity="${i % 5 ? .55 : .9}"/>` }).join('')}
+    <circle cx="640" cy="212" r="150" fill="#9fd8e8" opacity=".10"/><circle cx="640" cy="212" r="116" fill="#cfeef7" opacity=".16"/>
+    <circle cx="640" cy="212" r="92" fill="#eaf7fb"/><circle cx="640" cy="212" r="76" fill="#05131c"/>
+    <g stroke="#dff2f8" stroke-width="2" opacity=".6"><path d="M640 92V36M640 332v56M484 212h-58M796 212h58M530 102l-40-40M750 102l40-40M530 322l-40 40M750 322l40 40"/></g>
+    <path d="M-3000 430q180-26 360 0t360 0 360 0 360 0 360 0 360 0 360 0V520H-3000Z" fill="#0a2630"/>
+    <path d="M250 430q40-70 92-70t92 70Z" fill="#071a22"/>${[...Array(7)].map((_, i) => `<path d="M${300 + i * 22} ${430 - 20 - i % 3 * 8}v-26" stroke="#0e3340" stroke-width="3"/>`).join('')}</svg>`
+});
+}

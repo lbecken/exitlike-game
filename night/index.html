@@ -1,9 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-game="night"><head><meta charset="utf-8">
 <title>Five Minutes of Night</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="claude:search" content="A one-player mystery set on an island during the total eclipse of 29 May 1919. The leader of an expedition is killed in the five minutes of darkness and every instrument in the camp was writing while it happened. You read the plates and traces and give one name. Similar to a tabletop escape game, for one.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Alegreya+Sans:wght@400;500;700&family=Courier+Prime:wght@700&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="../engine/style.css">
+<link rel="stylesheet" href="style.css">
 </head><body>
-<div id="app"><main class="wait"><h1>Five Minutes of Night</h1><p>This one is still being built.</p><p><a href="../">Back to the two games</a></p></main></div>
+<noscript>This game needs JavaScript.</noscript>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="card"></dialog>
+<script src="content.js"></script><script src="sealed.js"></script>
+<script src="../engine/hash.js"></script><script src="../engine/art.js"></script><script src="art.js"></script><script src="../engine/sync.js"></script><script src="../engine/app.js"></script>
 </body></html>

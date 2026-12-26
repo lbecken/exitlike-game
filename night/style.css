@@ -1,0 +1,12 @@
+/* Five Minutes of Night: the same screen, at a different hour of the world. */
+:root{--night:#0b1622;--wall:#152435;--line:#36506e;--snow:#e9eff7;--ink:#111a22;--paper:#f6f4ec;--red:#d8552c;--brass:#c9a227;--soft:#a9bed6;--C:#6b8cae}
+.hero{background:#05131c}
+.sheet summary{background:#dfe4ea}
+.sheet .ring output{background:#e3e8ee}
+.plate{display:block;width:100%;max-width:620px;margin:0 auto;background:#0a1016}
+.tape,.trace{display:block;width:100%;max-width:560px;margin:0 auto}
+.tape text,.trace text{fill:var(--ink);font-family:"Alegreya Sans",sans-serif}
+.tape .hand,.trace .hand{font-family:"Patrick Hand","Segoe Print",cursive;font-size:15px}
+.ovbox{background:#0a1016}.ovinner{min-width:360px}
+.ovtop .plate{opacity:.62;mix-blend-mode:screen}
+.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
