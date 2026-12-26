@@ -1,5 +1,5 @@
 /* Solves every puzzle from the players' papers and tests each answer for uniqueness and for needing every desk. */
-import '../game/content.js'; import '../game/main-case.js'; import '../game/hash.js'; import '../game/sealed.js'; import sol from './solutions.mjs'; import { grille } from './build.mjs';
+import '../../hotel/content.js'; import '../../hotel/main-case.js'; import '../../engine/hash.js'; import '../../hotel/sealed.js'; import sol from './solutions.mjs'; import { grille } from './build.mjs';
 let bad = 0; const uniq = a => [...new Set(a)];
 const test = (name, ok, info = '') => { if (!ok) bad++; console.log((ok ? 'ok    ' : 'FAIL  ') + name + (info !== '' ? '  ' + info : '')); };
 const P = GAME.cases.prologue, item = (id, c = P) => c.stages.flatMap(s => Object.values(s.items).flat()).find(i => i.id === id);

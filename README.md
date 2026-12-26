@@ -1,8 +1,10 @@
-# The Dead Man Rang Twice
+# Two mysteries
 
-A cooperative online mystery for three people in three places, talking on a call. Each player sits at a different desk in a snowbound grand hotel and sees different papers.
+Original escape-room cases that run in a browser: no app, nothing to install, no account. Open `index.html` and pick one.
 
-This repository holds three things to play:
+## The Dead Man Rang Twice — three players
+
+A cooperative mystery for three people in three places, talking on a call. Each player sits at a different desk in a snowbound grand hotel and sees different papers. It holds three things to play:
 
 | | What it is | How long |
 |---|---|---|
@@ -11,6 +13,10 @@ This repository holds three things to play:
 | **Practice room** | One easy puzzle, to test that the three of you are really connected | 5 minutes |
 
 [`docs/case-plan.html`](docs/case-plan.html) describes the full case without giving anything away.
+
+## Five Minutes of Night — one player
+
+An island camp in 1919, an eclipse, and a death in the dark. One player, about an hour, and no second service to set up. Still being built.
 
 **Do not open `SPOILERS/` if you want to play.** It holds all solutions, and now the whole plot of the main case as well.
 
@@ -22,7 +28,7 @@ This repository holds three things to play:
 2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 3. Choose the branch **main** and the folder **/ (root)**, then **Save**.
 
-After a minute or two the game is at `https://YOUR-NAME.github.io/REPOSITORY-NAME/`. You can already look around alone, or play in three windows on one computer.
+After a minute or two the front page is at `https://YOUR-NAME.github.io/REPOSITORY-NAME/`, and the hotel game one click further on. You can already look around alone, or play in three windows on one computer.
 
 If you want to rename the repository, do it before you share the address. The old game address stops working after a rename.
 
@@ -32,7 +38,7 @@ If you want to rename the repository, do it before you share the address. The ol
 2. Open **Databases & Storage**, then **Realtime Database**, and click **Create database**. Pick the location nearest to you and start in **locked mode**.
 3. Open the **Rules** tab, replace everything with the content of [`database.rules.json`](database.rules.json), and click **Publish**.
 4. Back on the project overview, click the **Web** icon, give the app any name, and click **Register app**. You do not need Firebase Hosting.
-5. Firebase shows a block called `firebaseConfig`. Copy the part in curly brackets into [`game/config.js`](game/config.js) in place of `null`. It must contain a `databaseURL`. If it does not, copy that address from the Realtime Database page and add it.
+5. Firebase shows a block called `firebaseConfig`. Copy the part in curly brackets into [`hotel/config.js`](hotel/config.js) in place of `null`. It must contain a `databaseURL`. If it does not, copy that address from the Realtime Database page and add it.
 
 It then looks like this:
 
@@ -61,24 +67,24 @@ At the end, **Copy the report** gives you the times, tries, hints and answers. T
 
 | Path | What it is |
 |---|---|
-| `index.html`, `game/` | The game. Plain files, no build step. |
-| `game/content.js` | The practice room and the prologue: all papers, no answers |
-| `game/main-case.js` | The main case: all papers, no answers |
-| `game/sync.js` | Live connection: local or Firebase |
+| `index.html` | The front page: pick a game |
+| `engine/` | Shared by both games: the screen, the locks, the drawings, the live connection |
+| `hotel/` | The Dead Man Rang Twice: its papers, its answers, its own page |
+| `night/` | Five Minutes of Night |
 | `database.rules.json` | Security rules for the database |
-| `docs/` | The proposal and the research |
-| `SPOILERS/` | Solutions, the puzzle checker and the three-player test |
+| `docs/` | The proposal, the plan and the research |
+| `SPOILERS/` | Solutions, the puzzle checkers and the browser tests, one folder per game |
 
 ```bash
-node SPOILERS/check.mjs
+node SPOILERS/hotel/check.mjs
 ```
 
 ```bash
-node SPOILERS/play.mjs local
+node SPOILERS/hotel/play.mjs local
 ```
 
 ```bash
-node SPOILERS/play-main.mjs local
+node SPOILERS/hotel/play-main.mjs local
 ```
 
-The game uses the Firebase JavaScript SDK 13.5.1 (Apache License 2.0), stored in `game/vendor/`.
+The hotel game uses the Firebase JavaScript SDK 13.5.1 (Apache License 2.0), stored in `hotel/vendor/`.

@@ -36,7 +36,7 @@ function local(room) {
 
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); document.head.append(s) });
 async function online(room) {
-  if (!globalThis.firebase) { await load('game/vendor/firebase-app-compat.js'); await load('game/vendor/firebase-database-compat.js') }
+  if (!globalThis.firebase) { await load('vendor/firebase-app-compat.js'); await load('vendor/firebase-database-compat.js') }
   if (!firebase.apps.length) { firebase.initializeApp(FIREBASE_CONFIG); if (globalThis.FIREBASE_EMULATOR) firebase.database().useEmulator('127.0.0.1', FIREBASE_EMULATOR) }
   const db = firebase.database(), ref = db.ref('rooms/' + room), subs = []; let offset = 0, first;
   const ready = new Promise((ok, no) => { first = ok; setTimeout(() => no(new Error('No answer from the game server. Check your connection and reload.')), 15000) });

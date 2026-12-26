@@ -1,4 +1,4 @@
-import fs from 'node:fs'; import '../game/content.js'; import '../game/main-case.js'; import sol from './solutions.mjs'; import '../game/hash.js';
+import fs from 'node:fs'; import '../../hotel/content.js'; import '../../hotel/main-case.js'; import sol from './solutions.mjs'; import '../../engine/hash.js';
 const out = {};
 for (const [cid, c] of Object.entries(sol)) {
   const locks = {};
@@ -15,4 +15,4 @@ export function grille() { // the three wrong ways to lay the plate
   for (let r = 0; r < 4; r++) { all.push([...h].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([y, x]) => g[y][x]).join('')); h = h.map(([y, x]) => [x, 4 - y]); }
   return all.filter((_, i) => i !== 1);
 }
-fs.writeFileSync(new URL('../game/sealed.js', import.meta.url), '/* Encoded so nobody reads it by accident. Made by SPOILERS/build.mjs */\nglobalThis.SEALED="' + Buffer.from(JSON.stringify(out)).toString('base64') + '";\n');
+fs.writeFileSync(new URL('../../hotel/sealed.js', import.meta.url), '/* Encoded so nobody reads it by accident. Made by SPOILERS/build.mjs */\nglobalThis.SEALED="' + Buffer.from(JSON.stringify(out)).toString('base64') + '";\n');

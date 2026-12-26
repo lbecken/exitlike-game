@@ -1,14 +1,77 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>The Dead Man Rang Twice</title>
-<meta name="claude:search" content="A cooperative online mystery game for three players on a call, set in a snowbound grand hotel in 1910. Each player sits at a different desk with different papers and they open locks together. This version holds the prologue, The Altenfels Star, and a practice room. Similar to a tabletop escape game or a remote escape room.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Alegreya+Sans:wght@400;500;700&family=Courier+Prime:wght@700&family=Patrick+Hand&display=swap">
-<link rel="stylesheet" href="game/style.css">
-</head><body>
-<noscript>This game needs JavaScript.</noscript>
-<div id="app"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<dialog id="card"></dialog>
-<script src="game/config.js"></script><script src="game/content.js"></script><script src="game/main-case.js"></script><script src="game/hash.js"></script><script src="game/sealed.js"></script><script src="game/art.js"></script><script src="game/sync.js"></script><script src="game/app.js"></script>
+<title>Two mysteries</title>
+<meta name="claude:search" content="The front page of two original escape-room mysteries to play in a browser: a three-player hotel murder in 1911 and a one-player eclipse expedition in 1919. Each links to its own game. Similar to a tabletop escape game you play on a call.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3a46;--deep:#09262f;--paper:#f7efdc;--snow:#eef6f4;--red:#e5402e;--brass:#c88a1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--snow);font:17px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Josefin Sans",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,3vw,30px)}
+a{color:inherit}
+.in{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding:54px 0 26px;background:var(--deep)}
+header p{max-width:60ch;font-size:19px;color:#bcd6d8}
+main{padding:34px 0 70px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.game{display:flex;flex-direction:column;background:#114351;text-decoration:none;border:1px solid #1d5f6e}
+.game svg{display:block;width:100%;height:190px}
+.game .body{padding:20px 22px 24px}
+.game em{display:block;font-style:normal;font-weight:700;color:var(--brass);margin-bottom:6px;letter-spacing:.04em}
+.game p{margin:10px 0 0;color:#d6e6e6}
+.game b{display:inline-block;margin-top:16px;background:var(--red);color:#fff;padding:10px 18px;font-weight:700}
+.game:hover .body,.game:focus-visible .body{background:#15505f}
+footer{border-top:1px solid #1d5f6e;padding:22px 0 50px;color:#9bb7bd;font-size:15px}
+footer code{background:#09262f;padding:2px 6px}
+</style></head><body>
+
+<header><div class="in">
+<h1>Two mysteries</h1>
+<p>Original escape-room cases that run in a browser: no app, nothing to install, no account. Each one is its own game, with its own puzzles and its own ending.</p>
+</div></header>
+
+<main><div class="in"><div class="games">
+
+<a class="game" href="hotel/">
+  <svg viewBox="0 0 400 190" role="img" aria-label="A hotel bell board at night, one needle swung over">
+    <rect width="400" height="190" fill="#09262f"/><rect x="60" y="22" width="280" height="146" rx="5" fill="#5a2f1c"/>
+    <g>
+      <g transform="translate(120,70)"><circle r="26" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#39505a" stroke-width="4" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/></g>
+      <g transform="translate(200,70)"><circle r="26" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#39505a" stroke-width="4" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/></g>
+      <g transform="translate(280,70)"><circle r="26" fill="#fffaf0" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#c0281a" stroke-width="5" stroke-linecap="round" transform="rotate(54)"/><circle r="4" fill="#2a1a10"/></g>
+      <g transform="translate(120,130)"><circle r="26" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#39505a" stroke-width="4" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/></g>
+      <g transform="translate(200,130)"><circle r="26" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#39505a" stroke-width="4" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/></g>
+      <g transform="translate(280,130)"><circle r="26" fill="#f7efdc" stroke="#2a1a10" stroke-width="3"/><path d="M0 10V-14" stroke="#39505a" stroke-width="4" stroke-linecap="round" transform="rotate(-52)"/><circle r="4" fill="#2a1a10"/></g>
+    </g>
+  </svg>
+  <span class="body"><em>Three players, on a call</em>
+    <h2>The Dead Man Rang Twice</h2>
+    <p>A snowbound grand hotel, January 1911. The doctor says he died before midnight. The bell room says his room rang twice after that.</p>
+    <p>Three acts and eleven locks, two to three hours. With a prologue of its own and a practice room.</p>
+    <b>Open the hotel</b></span>
+</a>
+
+<a class="game" href="night/">
+  <svg viewBox="0 0 400 190" role="img" aria-label="A total eclipse: a black disc with a white corona, over a dark sea">
+    <rect width="400" height="190" fill="#05131c"/>
+    <g><circle cx="200" cy="82" r="64" fill="#9fd8e8" opacity=".10"/><circle cx="200" cy="82" r="50" fill="#cfeef7" opacity=".16"/>
+    <circle cx="200" cy="82" r="38" fill="#eaf7fb"/><circle cx="200" cy="82" r="31" fill="#05131c"/></g>
+    <g stroke="#dff2f8" stroke-width="1.2" opacity=".65">
+      <path d="M200 30V8M200 134v22M148 82h-26M252 82h26M163 45l-15-15M237 45l15-15M163 119l-15 15M237 119l15 15"/></g>
+    <circle cx="70" cy="40" r="1.8" fill="#fff"/><circle cx="330" cy="34" r="1.6" fill="#fff"/><circle cx="110" cy="22" r="1.3" fill="#fff"/><circle cx="300" cy="60" r="1.3" fill="#fff"/>
+    <path d="M0 150q60-12 120 0t140 0 140 0v40H0Z" fill="#0a2630"/>
+  </svg>
+  <span class="body"><em>One player, alone</em>
+    <h2>Five Minutes of Night</h2>
+    <p>An island camp, 1919. For five minutes the sun goes out. When the light comes back the leader of the expedition is dead, and every one of the six others was alone at an instrument in the dark.</p>
+    <p>About an hour, and one name to give at the end.</p>
+    <b>Go to the island</b></span>
+</a>
+
+</div></div></main>
+
+<footer><div class="in">Both games are plain files: nothing is installed, and nothing you do is sent anywhere except, in the hotel game, between the three of you. The answers live in <code>SPOILERS/</code>, which you should not open if you mean to play.</div></footer>
 </body></html>

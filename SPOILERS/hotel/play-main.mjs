@@ -1,15 +1,15 @@
 /* Three simulated players play the whole main case. Usage: node SPOILERS/play-main.mjs [local|online] [screenshot folder]
    "online" needs the Firebase database emulator running on port 9000 with database.rules.json. */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import sol from './solutions.mjs'; import '../game/content.js'; import '../game/main-case.js';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import sol from './solutions.mjs'; import '../../hotel/content.js'; import '../../hotel/main-case.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const mode = process.argv[2] || 'local', shots = process.argv[3], root = path.resolve(import.meta.dirname, '..');
+const mode = process.argv[2] || 'local', shots = process.argv[3], root = path.resolve(import.meta.dirname, '../..');
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' }[path.extname(f)] || 'text/plain' }); r.end(e ? '' : b) }) });
-await new Promise(ok => srv.listen(0, ok)); const base = `http://localhost:${srv.address().port}/`;
+await new Promise(ok => srv.listen(0, ok)); const base = `http://localhost:${srv.address().port}/hotel/`;
 const br = await chromium.launch(), errs = [], S = ['F', 'B', 'T'], A = sol.main.locks, V = sol.main.verdict;
 const log = s => console.log(((performance.now() / 1000).toFixed(1) + 's').padEnd(7), s);
 const shared = mode === 'local' ? await br.newContext({ viewport: { width: 1366, height: 820 } }) : null, P = {}, ctx = {};
 const wire = async (p, s) => { p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(s + ': ' + e.message)); p.on('console', m => m.type() === 'error' && !/net::|fonts/.test(m.text()) && errs.push(s + ': ' + m.text()));
-  if (mode === 'online') await p.route('**/game/config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'globalThis.FIREBASE_CONFIG={apiKey:"x",projectId:"demo-altenfels",databaseURL:"http://127.0.0.1:9000/?ns=demo-altenfels-default-rtdb"};globalThis.FIREBASE_EMULATOR=9000' })); return p };
+  if (mode === 'online') await p.route('**/hotel/config.js', r => r.fulfill({ contentType: 'text/javascript', body: 'globalThis.FIREBASE_CONFIG={apiKey:"x",projectId:"demo-altenfels",databaseURL:"http://127.0.0.1:9000/?ns=demo-altenfels-default-rtdb"};globalThis.FIREBASE_EMULATOR=9000' })); return p };
 for (const s of S) { ctx[s] = shared || await br.newContext({ viewport: { width: 1366, height: 820 } }); P[s] = await wire(await ctx[s].newPage(), s) }
 const must = (c, m) => { if (!c) throw new Error(m) }, shot = async (s, n) => shots && P[s].screenshot({ path: `${shots}/${n}-${s}.png`, fullPage: true });
 const okAll = () => Promise.all(S.map(s => P[s].locator('#cardok').click()));
