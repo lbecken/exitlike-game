@@ -54,7 +54,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px
 .slots{display:flex;gap:4px;margin:12px 0;overflow-x:auto;padding-bottom:4px}.tray{margin-top:6px;flex-wrap:wrap}.slot2{flex:none}
 .slot2{width:76px;height:285px;padding:0;border:1.5px dashed var(--line);background:#0c323e;color:var(--snow);overflow:hidden}
 .slot2[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-4px}.slot2 i{font-style:normal;font-size:22px;font-weight:700;opacity:.6}
-.pc{display:block;width:76px;height:285px}.pc .hand{font-family:"Patrick Hand","Segoe Print",cursive;fill:#243}.scroll{overflow-x:auto}.strip text{fill:var(--ink);font-family:"Alegreya Sans",sans-serif}
+.pc{display:block;width:76px;height:285px}.pc .hand{font-family:"Patrick Hand","Segoe Print",cursive;fill:#243}.scroll{overflow-x:auto}.strip text{fill:var(--ink);font-family:"Alegreya Sans",sans-serif}.strip .wn{fill:#a3200f}
 .sketchbox{overflow:hidden;padding:4px;max-width:340px;margin:0 auto 10px}.sketchbox svg{display:block;width:100%;transition:transform .35s}.sketchbox text{font-family:"Patrick Hand","Segoe Print",cursive}
 .bells{display:flex;gap:20px;justify-content:center;text-align:center}.bells svg{width:120px;max-width:100%;transform-origin:50% 12%}.bells small{display:block;font-size:16px}.group{text-align:center;font-weight:700;max-width:none}
 .hit{animation:swing .5s}@keyframes swing{25%{transform:rotate(16deg)}65%{transform:rotate(-12deg)}}

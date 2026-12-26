@@ -53,8 +53,8 @@ const DRAW = {
       for (let p = 1; p <= 8; p++) s += `<path d="M${L} ${y(p, r)}H${W - 12}" stroke="#e7e1ca"/>` + T(L - 6, y(p, r) + 5, p, 'end', 13, 700);
       s += `<path d="M${L} ${y0(r) + 164}H${W - 12}" stroke="#b9b199" stroke-width="1.4"/>` + T(L - 6, y0(r) + 169, '!', 'end', 13, 700);
       d.marks.forEach(k => { const t = k.t[0] * 60 + k.t[1]; if (t < a || t > b) return; const X = x(k.t[0], k.t[1], r);
-        if (k.p) s += `<path d="M${(X - 10).toFixed(1)} ${y(k.p, r)}h20" stroke="#1d3b47" stroke-width="6" stroke-linecap="round"/>` + T(X, y(k.p, r) - 7, k.w, 'middle', 14, 700).replace('<text', '<text fill="#a3200f"');
-        else s += `<circle cx="${X.toFixed(1)}" cy="${y0(r) + 164}" r="4" fill="none" stroke="#1d3b47" stroke-width="2"/>` + T(X, y0(r) + 152, k.w, 'middle', 14, 700).replace('<text', '<text fill="#a3200f"');
+        if (k.p) s += `<path d="M${(X - 10).toFixed(1)} ${y(k.p, r)}h20" stroke="#1d3b47" stroke-width="6" stroke-linecap="round"/>` + T(X, y(k.p, r) - 7, k.w, 'middle', 14, 700).replace('<text', '<text class="wn"');
+        else s += `<circle cx="${X.toFixed(1)}" cy="${y0(r) + 164}" r="4" fill="none" stroke="#1d3b47" stroke-width="2"/>` + T(X, y0(r) + 152, k.w, 'middle', 14, 700).replace('<text', '<text class="wn"');
         for (let i = 0; i < (k.n || 0); i++) { const u = X - (k.n - 1) * 4.5 + i * 9; s += `<path d="M${u.toFixed(1)} ${y0(r) + 156}l4.5 13h-9Z" fill="#1d3b47"/>` } });
     }
     const lab = d.marks.map(k => `wire ${k.w} ${k.p ? 'drawn across number ' + k.p : 'with no number'} at ${k.t[0] % 12 || 12}:${String(k.t[1]).padStart(2, '0')}, ${k.n} notch${k.n > 1 ? 'es' : ''}`).join('; ');

@@ -87,13 +87,13 @@ console.log('');
   const ST = ['library', 'winter garden', 'great hall', 'boiler room', 'kitchen', 'terrace door'], extra = ['CHAPEL', 'SKI ROOM'];
   const order = mi('order').data.text, more = extra.filter(e => order.includes(e)).length;
   const claimed = mi('round2').data.rows.map(r => { const n = ST.filter(x => r[1].includes(x)).length; return n || ST.length + more });
-  const night = mi('disc2').data.stamps.filter(([h]) => h < 26);
-  only('main: second drawer', [n3(claimed.reduce((a, b) => a + b, 0) - night.length)], A.rounds);
-  test('  the book claims four rounds', claimed.length === 4, claimed.join('+'));
-  test('  the disc stops in the night and starts again in the morning', night.length === 12 && mi('disc2').data.stamps.length > night.length, night.length + ' of ' + mi('disc2').data.stamps.length);
-  need('front desk (the book)', [night.length, claimed.reduce((a, b) => a + b, 0) - night.length]);
-  need('bell room (the disc)', [claimed.reduce((a, b) => a + b, 0), claimed.reduce((a, b) => a + b, 0) - night.length]);
-  need('telegraph (the standing order)', [ST.length * 4 - night.length, claimed.reduce((a, b) => a + b, 0) - night.length]);
+  const all = mi('disc2').data.stamps, sum = claimed.reduce((a, b) => a + b, 0), night = all.filter(([h]) => h < 26);
+  only('main: second drawer', [n3(sum - all.length)], A.rounds);
+  test('  the book claims five rounds, the last of them in the morning', claimed.length === 5, claimed.join('+'));
+  test('  the disc stops at half past twelve and says nothing until six', night.length === 12 && all.every(([h, m]) => h * 60 + m <= 24 * 60 + 30 || h >= 30), night.length + ' in the night, ' + (all.length - night.length) + ' in the morning');
+  need('front desk (the book)', [all.length, sum - all.length]);
+  need('bell room (the disc)', [sum, sum - all.length]);
+  need('telegraph (the standing order)', [ST.length * claimed.length - all.length, sum - all.length]);
 }
 { // who cannot be placed at twenty past eleven
   const placed = [['Vaury', 203, 'T', 'phone', '11:14'], ['Barantsova', 207, 'F', 'chits', '11:22 pm'], ['Halm', 210, 'F', 'eugen', 'from eleven until a little after midnight'],
