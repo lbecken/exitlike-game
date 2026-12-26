@@ -114,7 +114,7 @@ stages.push({
 });
 
 GAME.cases.main = {
-  title: 'The Dead Man Rang Twice', time: 'two to three hours, in three acts', blurb: 'The real case: three acts, eleven locks and an accusation with two questions.',
+  title: 'The Dead Man Rang Twice', time: 'two to three hours, in three acts', hero: 'board', blurb: 'The real case: three acts, eleven locks and an accusation with two questions.',
   intro: ['Grand Hotel Altenfels, Sunday 15 January 1911, ten at night.',
     'The avalanche fell on Saturday evening and the mountain has been shut ever since. Yesterday morning Lotte found the guest in room 214 dead behind a locked door, his key on its hook downstairs.',
     'Dr Kreis says he died before midnight. The bell room’s drum, which writes by itself, says room 214 rang twice after that: for champagne at one o’clock, and for the police at two. The night porter says he carried the champagne up and the gentleman spoke to him through the door.',

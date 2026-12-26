@@ -1,5 +1,8 @@
 /* What the players see. No answers in this file: those live in SPOILERS/ and, encoded, in sealed.js */
 globalThis.GAME = {
+  title: 'The Dead Man Rang Twice', where: 'Grand Hotel Altenfels, 1910 and 1911', hero: 'hall',
+  lead: 'A mystery for three people in three places, talking on a call. Each of you sees different papers. Nobody can solve it alone.',
+  foot: 'Best on a laptop or tablet. Have your call running before you start, and keep the sound on.',
   seats: {
     F: { name: 'Front desk', text: 'Guest papers, house plans, prices and keys.' },
     B: { name: 'Bell room', text: 'Bells, the watchman’s clock and the call book.' },

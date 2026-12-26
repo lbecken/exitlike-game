@@ -1,7 +1,7 @@
 /* The game itself: lobby, desks, locks, dial, verdict and report. */
 {
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const SEATS = ['F', 'B', 'T'], seatName = s => GAME.seats[s].name, store = SYNC.store;
+const SEATS = Object.keys(GAME.seats), ONE = SEATS.length === 1, seatName = s => GAME.seats[s].name, store = SYNC.store;
 const SEALED_DATA = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(SEALED), c => c.charCodeAt(0))));
 const q = new URLSearchParams(location.search);
 let S = null, caseId = null, C = null, X = null, seat = null, solo = false, R = null, ui = {};
@@ -36,20 +36,20 @@ const send = e => S.push({ ...e, at: S.now() }).catch(() => toast('That did not 
 /* ---------- lobby ---------- */
 function lobby() {
   S = null; const on = SYNC.canPlayOnline(); let pick = 'prologue';
-  screen(`<header class="hero"><div id="hero"></div><div class="title"><h1>The Dead Man Rang Twice</h1><p>Grand Hotel Altenfels, 1910 and 1911</p></div></header>
-  <main class="lobby"><p class="lead">A mystery for three people in three places, talking on a call. Each of you sees different papers. Nobody can solve it alone.</p>
+  screen(`<header class="hero"><div id="hero"></div><div class="title"><h1>${esc(GAME.title)}</h1><p>${esc(GAME.where)}</p></div></header>
+  <main class="lobby"><p class="lead">${esc(GAME.lead)}</p>
   <h2>What would you like to play?</h2><div class="choice" id="cases"></div>
-  <h2>How?</h2><div class="ways">
+  ${ONE ? `<div class="ways"><div><h3>Ready?</h3><p>Everything is on one table in front of you. Nothing you do leaves this computer.</p><button class="btn main" id="goSolo">Begin</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>` : `<h2>How?</h2><div class="ways">
     <div><h3>The three of you, online</h3><p>${on ? 'Creates a private room and a link for the other two.' : 'Not switched on yet. The README explains how to connect the free online service.'}</p><button class="btn main" id="goOnline" ${on ? '' : 'disabled'}>Open an online room</button></div>
     <div><h3>Three windows on this computer</h3><p>To see how the desks work together. Nothing leaves your computer.</p><button class="btn" id="goLocal">Open a local room</button></div>
-    <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>
-  <p class="soft">Best on a laptop or tablet. Have your call running before you start, and keep the sound on.</p></main>`);
+    <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>`}
+  <p class="soft">${esc(GAME.foot)}</p></main>`);
   const draw = () => put('cases', ['main', 'prologue', 'practice'].filter(k => GAME.cases[k]?.blurb).map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${GAME.cases[k].blurb} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
-  const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
-  const hero = () => put('hero', pick === 'main' ? ART.board() : ART.hall());
+  const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : ONE ? 'Begin' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
+  const hero = () => put('hero', (ART[GAME.cases[pick]?.hero] || ART[GAME.hero] || (() => ''))());
   draw(); label(); hero(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label(); hero() } };
   $('#again').onclick = () => { oldSolo().forEach(k => store.del(k)); store.del('altenfels-seen-solo-' + pick); $('#goSolo').click() };
-  $('#goOnline').onclick = () => enter('online', SYNC.newRoom(), pick, true); $('#goLocal').onclick = () => enter('local', SYNC.newRoom(), pick, true);
+  if (!ONE) { $('#goOnline').onclick = () => enter('online', SYNC.newRoom(), pick, true); $('#goLocal').onclick = () => enter('local', SYNC.newRoom(), pick, true) }
   $('#goSolo').onclick = () => { solo = true; enter('local', 'solo-' + pick, pick) };
 }
 const link = () => { const u = new URL(location.href); u.search = new URLSearchParams({ room: S.room, case: caseId, mode: S.mode }); u.hash = ''; return u.href };
@@ -60,7 +60,7 @@ async function enter(mode, room, cid, fresh) {
   try { S = await SYNC.open(mode, room) } catch (e) { screen(`<main class="wait"><h1>The line is dead</h1><p>${esc(e.message)}</p><button class="btn main" onclick="location.reload()">Try again</button></main>`); return }
   if (fresh) try { history.replaceState(null, '', link()) } catch {}
   R = reduce(); S.onChange(update);
-  if (solo) { seat = 'F'; if (!R.begun) await send({ t: 'begin' }); return play() }
+  if (solo) { seat = SEATS[0]; if (!R.begun) await send({ t: 'begin' }); return play() }
   seats();
 }
 
@@ -94,30 +94,30 @@ function play() {
   <section class="notes"><h2>Shared notes</h2><ul id="notes"></ul><form id="noteform" class="row"><input id="noteinput" maxlength="160" autocomplete="off" aria-label="Write a note for everyone" placeholder="Write a note for everyone"><button class="btn">Add</button></form></section></aside></div>`);
   $('#noteform').onsubmit = e => { e.preventDefault(); const v = $('#noteinput').value.trim(); if (v) { send({ t: 'note', text: v, s: seat }); $('#noteinput').value = '' } };
   const seen = store.get(seenKey());
-  if (seen === null) card(C.title, C.intro.map(esc).concat(solo ? ['<i>You are looking around alone. The buttons at the top switch between the three desks. In the real game each player sees only one.</i>'] : [`You are at the <b>${seatName(seat).toLowerCase()}</b>.`]), 'Take your place', () => { store.set(seenKey(), '0'); update() });
+  if (seen === null) card(C.title, C.intro.map(esc).concat(ONE ? [] : solo ? ['<i>You are looking around alone. The buttons at the top switch between the three desks. In the real game each player sees only one.</i>'] : [`You are at the <b>${seatName(seat).toLowerCase()}</b>.`]), ONE ? 'Begin' : 'Take your place', () => { store.set(seenKey(), '0'); update() });
   update();
 }
 const itemsAt = (s, upto) => C.stages.slice(0, upto + 1).flatMap((st, i) => (st.items[s] || []).map(it => ({ ...it, stage: i })));
 const shown = () => (S.live.show || '').split(',').filter(Boolean);
-const sheet = (it, open) => `<details class="sheet k-${it.kind}" ${open ? 'open' : ''}><summary>${it.name}</summary><div class="body">${it.kind === 'lock' ? `<div id="box-${it.lock}"></div>` : ART.draw(it) + (solo || !C.verdict ? '' : `<button class="btn" id="sh-${it.id}" data-a="show" data-id="${it.id}">${shown().includes(it.id) ? 'Take it off the table' : 'Put it on the table for all three'}</button>`)}</div></details>`;
+const sheet = (it, open) => `<details class="sheet k-${it.kind}" ${open ? 'open' : ''}><summary>${it.name}</summary><div class="body">${it.kind === 'lock' ? `<div id="box-${it.lock}"></div>` : ART.draw(it) + (solo || ONE || !C.verdict ? '' : `<button class="btn" id="sh-${it.id}" data-a="show" data-id="${it.id}">${shown().includes(it.id) ? 'Take it off the table' : 'Put it on the table for all three'}</button>`)}</div></details>`;
 const anyItem = id => C.stages.flatMap(st => SEATS.flatMap(s => st.items[s] || [])).find(i => i.id === id);
 
 function drawDesk() {
   const n = C.stages.length, end = R.stage >= n;
   if (end) return C.verdict ? drawVerdict() : null;
   const items = itemsAt(seat, R.stage).filter(i => !(i.kind === 'lock' && i.stage < R.stage)), now = (C.stages[R.stage + 1]?.items[seat] || []).filter(i => R.solved[i.after]).concat(items.filter(i => i.stage === R.stage)), old = items.filter(i => i.stage < R.stage);
-  put('desk', `<h2>${seatName(seat)}<small>${solo ? 'In the real game, only one player sees this desk' : 'Only you can see this desk'}</small></h2><div class="sheets">${now.map(i => sheet(i, true)).join('')}</div>${old.length ? `<h3>Earlier papers</h3><div class="sheets">${old.map(i => sheet(i, false)).join('')}</div>` : ''}`);
+  put('desk', `<h2>${seatName(seat)}${ONE ? '' : `<small>${solo ? 'In the real game, only one player sees this desk' : 'Only you can see this desk'}</small>`}</h2><div class="sheets">${now.map(i => sheet(i, true)).join('')}</div>${old.length ? `<h3>Earlier papers</h3><div class="sheets">${old.map(i => sheet(i, false)).join('')}</div>` : ''}`);
 }
 function lockHTML(l) {
   const done = R.solved[l.id], digit = i => done ? done.c[i] : (S.live[`r_${l.id}_${i}`] ?? 0), last = R.tries.filter(t => t.l === l.id).at(-1);
-  const can = i => !done && (solo || (l.owner ? l.owner === seat : SEATS[i] === seat)), any = !done && (solo || !l.owner || l.owner === seat);
-  return `<div class="lock ${done ? 'done' : ''}"><h2>${esc(l.name)}</h2><p>${esc(l.ask)}</p><div class="rings">${[0, 1, 2].map(i => `<div class="ring ${l.owner ? '' : 'seat-' + SEATS[i]}"><button id="u${l.id}${i}" data-a="ring+" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} up">+</button><output>${digit(i)}</output><button id="d${l.id}${i}" data-a="ring-" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} down">−</button>${l.owner ? '' : `<small>${seatName(SEATS[i])}</small>`}</div>`).join('')}</div>
-  ${done ? `<p class="say good">Open.${l.owner ? ' What was inside lies on your desk.' : ''}</p>` : `${any ? `<button class="btn main" id="try${l.id}" data-a="try" data-l="${l.id}">Try the lock</button>` : ''}<p class="say ${last?.near ? 'near' : ''}">${last ? `${[...last.c].join(' ')}: ${esc(last.msg)}` : l.owner ? '' : 'Each of you turns one ring. Anyone may try the lock.'}</p>`}</div>`;
+  const can = i => !done && (solo || ONE || (l.owner ? l.owner === seat : SEATS[i] === seat)), any = !done && (solo || ONE || !l.owner || l.owner === seat);
+  return `<div class="lock ${done ? 'done' : ''}"><h2>${esc(l.name)}</h2><p>${esc(l.ask)}</p><div class="rings">${[0, 1, 2].map(i => `<div class="ring ${l.owner ? '' : 'seat-' + SEATS[i]}"><button id="u${l.id}${i}" data-a="ring+" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} up">+</button><output>${digit(i)}</output><button id="d${l.id}${i}" data-a="ring-" data-l="${l.id}" data-i="${i}" ${can(i) ? '' : 'disabled'} aria-label="Ring ${i + 1} down">−</button>${l.owner || ONE ? '' : `<small>${seatName(SEATS[i])}</small>`}</div>`).join('')}</div>
+  ${done ? `<p class="say good">Open.${l.owner && !ONE ? ' What was inside lies on your desk.' : ''}</p>` : `${any ? `<button class="btn main" id="try${l.id}" data-a="try" data-l="${l.id}">Try the lock</button>` : ''}<p class="say ${last?.near ? 'near' : ''}">${last ? `${[...last.c].join(' ')}: ${esc(last.msg)}` : l.owner || ONE ? '' : 'Each of you turns one ring. Anyone may try the lock.'}</p>`}</div>`;
 }
 function drawLocks() {
   const st = C.stages[R.stage]; if (!st) { put('locks', C.verdict ? accuseHTML() : ''); put('hints', ''); return }
   const shared = st.locks.filter(l => !l.owner), boxes = st.locks.filter(l => l.owner);
-  put('locks', shared.map(lockHTML).join('') + (boxes.length ? `<h2>${esc(st.shortName || st.name)}</h2><p>${esc(st.boxNote || 'Each of you has a locked box. The number for it is not on your own desk.')}</p><ul class="status">${boxes.map(l => `<li class="seat-${l.owner}"><b>${esc(l.name)}</b> ${seatName(l.owner)}<em>${R.solved[l.id] ? 'open' : 'locked'}</em></li>`).join('')}</ul>` : ''));
+  put('locks', shared.map(lockHTML).join('') + (boxes.length ? `<h2>${esc(st.shortName || st.name)}</h2>${st.boxNote === '' ? '' : `<p>${esc(st.boxNote || 'Each of you has a locked box. The number for it is not on your own desk.')}</p>`}<ul class="status">${boxes.map(l => `<li class="seat-${l.owner}"><b>${esc(l.name)}</b> ${seatName(l.owner)}<em>${R.solved[l.id] ? 'open' : 'locked'}</em></li>`).join('')}</ul>` : ''));
   boxes.forEach(l => put('box-' + l.id, lockHTML(l)));
   const open = st.locks.filter(l => !R.solved[l.id]), stuck = R.begun && S.now() - R.last > 8 * 60000;
   put('hints', `<h2>Hints</h2><p>${stuck ? '<b>You have been at this for a while. A hint is no disgrace.</b>' : 'Everybody sees a hint when one of you opens it.'}</p>` + st.locks.filter(l => open.includes(l) || R.hints[l.id]).map(l => {
@@ -149,7 +149,7 @@ function drawTable() {
 function drawStrips(t) {
   const at = i => +(S.live['pc_' + i] || 0), tray = t.pieces.map((p, i) => i).filter(i => !at(i));
   const slot = k => { const i = t.pieces.findIndex((p, j) => at(j) === k); return `<button class="slot2 ${i < 0 ? 'empty' : ''}" id="sl${k}" data-a="slot" data-k="${k}" aria-label="Place ${k}${i < 0 ? ', empty' : ', filled'}">${i < 0 ? `<i>${k}</i>` : ART.piece(t, i)}</button>` };
-  put('table', `<section class="tabletop"><h2>The sack from the waste baskets<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
+  put('table', `<section class="tabletop"><h2>The sack from the waste baskets<small>${ONE ? 'On the table' : 'All three of you see this'}</small></h2><p>${esc(t.note)}</p>
   <div class="slots">${Array.from({ length: t.slots }, (_, k) => slot(k + 1)).join('')}</div>
   <h3>Still in the sack</h3><div class="slots tray">${tray.length ? tray.map(i => `<button class="slot2" id="pc${i}" data-a="piece" data-i="${i}" aria-pressed="${ui.piece === i}">${ART.piece(t, i)}</button>`).join('') : '<p>Nothing left in it.</p>'}</div></section>`);
 }
@@ -158,7 +158,7 @@ const bare = kind => ART.draw({ kind, data: {} }).replace(/^<p>[\s\S]*?<\/p>/, '
 function drawOverlay(t) {
   const sc = +(S.live.ovs ?? 0), dx = +(S.live.ovx || 0), dy = +(S.live.ovy || 0);
   const arrow = [['x', -1, '←', 'left'], ['x', 1, '→', 'right'], ['y', -1, '↑', 'up'], ['y', 1, '↓', 'down']];
-  put('table', `<section class="tabletop"><h2>${esc(t.title)}<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
+  put('table', `<section class="tabletop"><h2>${esc(t.title)}<small>${ONE ? 'On the table' : 'All three of you see this'}</small></h2><p>${esc(t.note)}</p>
   <div class="ovbox"><div class="ovinner">${bare(t.under)}<div class="ovtop" style="transform:translate(${dx}%,${dy}%) scale(${t.scales[sc]})">${bare(t.over)}</div></div></div>
   <div class="ovctl">${arrow.map(([k, d, l, w]) => `<button id="ov${k}${d > 0 ? 'p' : 'm'}" data-a="ov" data-k="${k}" data-d="${d}" aria-label="Move the chart ${w}">${l}</button>`).join('')}
   <button id="ovz" data-a="ov" data-k="z" data-d="0" aria-label="Put the chart back where it was">Back to the corner</button>
@@ -189,7 +189,7 @@ function accuseHTML() {
   const all = voters.map(joint), same = all.every(j => full(j) && jointText(j) === jointText(all[0]));
   return `<h2>Your joint answer</h2><p>${solo ? 'Now give Madame Carrel your answer. You have one chance.' : 'Now talk. Madame Carrel accepts one name, and only if all three of you agree. You have one chance.'}</p>${form('ours', joint(me))}<ul class="status">${voters.map(s => { const j = joint(s); return `<li class="seat-${s}"><b>${seatName(s)}</b> ${esc(names(j))}<em>${QS().map(q => j['proof' + q.k] ? V().proofs[j['proof' + q.k]] : '').filter(Boolean).join(', ')}</em></li>` }).join('')}</ul><button class="btn main" id="final" data-a="final" ${same ? '' : 'disabled'}>${same ? 'This is our answer' : solo ? 'Choose a name and a paper' : 'You do not agree yet'}</button>`;
 }
-const seat0 = () => 'F';
+const seat0 = () => SEATS[0];
 function report() {
   const v = X.verdict, hints = Object.entries(R.hints), L = [`Test report: ${C.title}`, `Total time: ${dur((R.verdict?.at || S.now()) - R.begun)}`];
   C.stages.forEach((st, i) => { L.push(`${st.name}: ${dur((R.stageAt[i + 1] || S.now()) - R.stageAt[i])}`); st.locks.forEach(l => L.push(`  ${l.name}: wrong tries ${R.tries.filter(t => t.l === l.id && !t.ok).length}, hints ${R.hints[l.id] || 0}`)) });
@@ -222,7 +222,7 @@ function update() {
   put('line', S.connected && !S.error ? '' : `<p class="lost">${S.error ? 'The game server refused the connection: ' + esc(S.error) : 'Connection lost. Trying again. Nothing is lost.'}</p>`);
   const st0 = C.stages[R.stage], open0 = st0 && st0.locks.filter(l => !R.solved[l.id]).length;
   put('where', end ? (R.verdict ? 'The end' : C.verdict ? 'The verdict' : 'Done') : st0.locks.length > 2 ? `${st0.name} — ${st0.locks.length - open0} of ${st0.locks.length} open` : `${st0.name}, part ${R.stage + 1} of ${C.stages.length + (C.verdict ? 1 : 0)}`);
-  put('who', SEATS.map(s => solo ? `<button id="sw${s}" data-a="seat" data-s="${s}" class="seat-${s}" aria-pressed="${s === seat}">${seatName(s)}</button>` : `<span class="seat-${s} ${S.seats[s]?.on ? 'on' : ''}"><b>${esc(S.seats[s]?.name || '')}</b> ${seatName(s)}${S.seats[s]?.on ? '' : ', away'}</span>`).join(''));
+  put('who', ONE ? '' : SEATS.map(s => solo ? `<button id="sw${s}" data-a="seat" data-s="${s}" class="seat-${s}" aria-pressed="${s === seat}">${seatName(s)}</button>` : `<span class="seat-${s} ${S.seats[s]?.on ? 'on' : ''}"><b>${esc(S.seats[s]?.name || '')}</b> ${seatName(s)}${S.seats[s]?.on ? '' : ', away'}</span>`).join(''));
   put('clock', `${mins((R.verdict?.at || S.now()) - R.begun)} min`);
   drawDesk(); drawTable2(end); drawLocks2(end); drawFile(); turnPlate();
   R.tries.slice(ui.said).forEach(t => { if (t.ok) { strike(660, 1.2, 0, .18); strike(990, 1.4, .16, .18) } if (t.s !== seat) toast(`${seatName(t.s)} tried ${[...t.c].join(' ')}: ${t.msg}`) }); ui.said = R.tries.length;
