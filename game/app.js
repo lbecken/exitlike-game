@@ -159,7 +159,7 @@ function drawOverlay(t) {
   const sc = +(S.live.ovs ?? 0), dx = +(S.live.ovx || 0), dy = +(S.live.ovy || 0);
   const arrow = [['x', -1, '←', 'left'], ['x', 1, '→', 'right'], ['y', -1, '↑', 'up'], ['y', 1, '↓', 'down']];
   put('table', `<section class="tabletop"><h2>${esc(t.title)}<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
-  <div class="ovbox">${bare(t.under)}<div class="ovtop" style="transform:translate(${dx}%,${dy}%) scale(${t.scales[sc]})">${bare(t.over)}</div></div>
+  <div class="ovbox"><div class="ovinner">${bare(t.under)}<div class="ovtop" style="transform:translate(${dx}%,${dy}%) scale(${t.scales[sc]})">${bare(t.over)}</div></div></div>
   <div class="ovctl">${arrow.map(([k, d, l, w]) => `<button id="ov${k}${d > 0 ? 'p' : 'm'}" data-a="ov" data-k="${k}" data-d="${d}" aria-label="Move the chart ${w}">${l}</button>`).join('')}
   <button id="ovz" data-a="ov" data-k="z" data-d="0" aria-label="Put the chart back where it was">Back to the corner</button>
   <span>Scale:</span>${t.scales.map((v, i) => `<button id="ovs${i}" data-a="ovs" data-i="${i}" aria-pressed="${i === sc}" aria-label="Scale ${i + 1} of ${t.scales.length}">${i + 1}</button>`).join('')}

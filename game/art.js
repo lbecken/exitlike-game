@@ -88,9 +88,9 @@ const DRAW = {
     <path d="M40 140H600V210H40Z" fill="#e7f0ee" stroke="currentColor" stroke-width="3"/>
     <g class="room"><path d="M40 210H190V320H40ZM190 210H250V320H190ZM250 210H380V320H250ZM380 210H500V320H380ZM500 210H600V320H500Z"/></g>
     ${T(320, 182, 'corridor', 'middle', 20)}
-    ${T(105, 96, '203', 'middle', 24, 700)}${T(235, 96, '207', 'middle', 24, 700)}${T(365, 96, '210', 'middle', 24, 700)}${T(515, 96, 'bath and linen chute', 'middle', 18)}
-    ${T(115, 270, '214', 'middle', 24, 700)}${T(315, 270, '216', 'middle', 24, 700)}${T(440, 270, '218', 'middle', 24, 700)}${T(550, 270, '220', 'middle', 24, 700)}
-    ${T(220, 252, 'linen', 'middle', 15)}${T(220, 270, 'cupboard', 'middle', 15)}${T(220, 292, 'no number', 'middle', 13)}
+    ${T(105, 72, '203', 'middle', 24, 700)}${T(235, 72, '207', 'middle', 24, 700)}${T(365, 72, '210', 'middle', 24, 700)}${T(515, 96, 'bath and linen chute', 'middle', 18)}
+    ${T(115, 308, '214', 'middle', 24, 700)}${T(315, 308, '216', 'middle', 24, 700)}${T(440, 308, '218', 'middle', 24, 700)}${T(550, 308, '220', 'middle', 24, 700)}
+    ${T(220, 278, 'linen', 'middle', 13)}${T(220, 294, 'cupboard', 'middle', 13)}${T(220, 312, 'no number', 'middle', 11)}
     <path d="M190 236v34M250 236v34" class="door"/><path d="M60 140v70M560 140v70" class="door"/>
     ${T(100, 30, 'lift and main stairs ↑', 'start', 16)}${T(600, 30, 'service stairs ↑', 'end', 16)}</svg>`,
   wires2: () => `<p>From the electrician’s book: where the bell wires run on this floor. Drawn to the electrician’s scale, which is not the architect’s.</p><svg class="plan wires" viewBox="0 0 640 360" role="img" aria-label="A wiring diagram: one trunk line with spurs. The spurs end in rings numbered 1, 3, 5 above the trunk and 9, 11, 6, 7 below it. The ring numbered 11 is on a very short spur between the rings 9 and 10.">

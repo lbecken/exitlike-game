@@ -49,9 +49,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px
 .platebox{padding:10px}.plate{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto 14px;display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);padding:26px;background:linear-gradient(135deg,#e8bf5c,#b98422);color:#4a3005;transition:transform .35s;box-shadow:inset 0 0 0 3px #a6761c}.plate em{position:absolute;top:4px;left:0;right:0;text-align:center;font:700 15px "Josefin Sans",sans-serif;letter-spacing:.2em}.plate i{margin:4px;border:1px dashed #0002}.plate .hole{background:var(--ink);border:0;border-radius:50%}
 .strip{display:block;width:100%}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.card2 svg{display:block;width:100%}
-.ovbox{position:relative;overflow:hidden;background:#fff;margin:12px 0}.ovbox .plan{display:block}.ovtop{position:absolute;inset:0;transform-origin:0 0}.ovtop .plan{opacity:.85}
+.ovbox{overflow-x:auto;background:#fff;margin:12px 0}.ovinner{position:relative;min-width:430px}.ovbox .plan{display:block;min-width:0;width:100%}.ovtop{position:absolute;inset:0;transform-origin:0 0}.ovtop .plan{opacity:.85}
 .ovctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ovctl button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:#0c323e;color:var(--snow);font-size:18px}.ovctl [aria-pressed=true]{background:var(--snow);color:var(--ink)}
-.slots{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}.tray{margin-top:6px}
+.slots{display:flex;gap:4px;margin:12px 0;overflow-x:auto;padding-bottom:4px}.tray{margin-top:6px;flex-wrap:wrap}.slot2{flex:none}
 .slot2{width:76px;height:285px;padding:0;border:1.5px dashed var(--line);background:#0c323e;color:var(--snow);overflow:hidden}
 .slot2[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-4px}.slot2 i{font-style:normal;font-size:22px;font-weight:700;opacity:.6}
 .pc{display:block;width:76px;height:285px}.pc .hand{font-family:"Patrick Hand","Segoe Print",cursive;fill:#243}.scroll{overflow-x:auto}.strip text{fill:var(--ink);font-family:"Alegreya Sans",sans-serif}
