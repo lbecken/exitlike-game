@@ -47,9 +47,9 @@ const DRAW = {
     for (let r = 0; r < rows; r++) {
       const a = (d.from + r * per) * 60, b = Math.min(d.to * 60, a + per * 60);
       s += `<rect x="0" y="${y0(r) + 6}" width="${W}" height="${H - 18}" fill="#fbfaf3" stroke="#c9c2a8"/>`;
-      for (let t = a; t <= b; t += 15) { const h = Math.floor(t / 60), m = t % 60, X = x(h, m, r);
-        s += `<path d="M${X.toFixed(1)} ${y0(r) + 28}V${y0(r) + 168}" stroke="#ded7bd" stroke-width="${m ? .8 : 1.6}"/>`;
-        if (!m) s += T(X, y0(r) + 22, (h % 12 || 12) + (h < 24 ? 'pm' : 'am'), 'middle', 14, 700) }
+      for (let t = Math.ceil(a / 5) * 5; t <= b; t += 5) { const h = Math.floor(t / 60), m = t % 60, X = x(h, m, r), q = m % 15 === 0;
+        s += `<path d="M${X.toFixed(1)} ${y0(r) + (q ? 28 : 34)}V${y0(r) + 168}" stroke="#ded7bd" stroke-width="${m ? .8 : 1.6}"/>`;
+        if (q) s += T(X, y0(r) + 22, m ? ':' + m : (h % 12 || 12) + (h < 24 ? 'pm' : 'am'), 'middle', m ? 12 : 14, 700) }
       for (let p = 1; p <= 8; p++) s += `<path d="M${L} ${y(p, r)}H${W - 12}" stroke="#e7e1ca"/>` + T(L - 6, y(p, r) + 5, p, 'end', 13, 700);
       s += `<path d="M${L} ${y0(r) + 164}H${W - 12}" stroke="#b9b199" stroke-width="1.4"/>` + T(L - 6, y0(r) + 169, '!', 'end', 13, 700);
       d.marks.forEach(k => { const t = k.t[0] * 60 + k.t[1]; if (t < a || t > b) return; const X = x(k.t[0], k.t[1], r);
