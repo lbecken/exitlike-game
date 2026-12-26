@@ -41,14 +41,14 @@ ART.add({
 
   /* one plate, and the star trails are as long as the shutter was open */
   vplate: d => {
-    const W = 520, H = 300, x = t => 30 + t / d.total * (W - 60);
+    const W = 520, H = 300, k = 0.62; // how far a star runs across the plate in a second
     let s = '';
-    [[90, 70], [210, 120], [330, 60], [150, 210], [400, 180], [60, 250], [460, 240]].forEach(([sx, sy], i) => {
-      d.open.forEach(([a2, b2]) => { const x1 = sx + a2 * 0.12, x2 = sx + b2 * 0.12;
+    [[40, 56], [150, 112], [60, 176], [250, 44], [206, 232], [296, 150]].forEach(([sx, sy], i) => {
+      d.open.forEach(([a2, b2]) => { const x1 = sx + a2 * k, x2 = sx + b2 * k;
         s += `<path d="M${x1.toFixed(1)} ${sy}H${x2.toFixed(1)}" stroke="#eef4ff" stroke-width="${i % 3 ? 2.4 : 3.4}" stroke-linecap="round"/>` });
     });
     s += `<circle cx="250" cy="150" r="52" fill="#eaf7fb" opacity=".20"/><circle cx="250" cy="150" r="38" fill="#f6fcff"/><circle cx="250" cy="150" r="30" fill="#0a1016"/>`;
-    return `<p>${d.note}</p><svg class="plate" viewBox="0 0 ${W} ${H}" role="img" aria-label="One photographic plate: the corona, and seven stars each drawn as two trails, a long one and a short one, the long one about four times the short."><rect width="${W}" height="${H}" fill="#0a1016"/>${s}</svg>`;
+    return `<p>${d.note}</p><svg class="plate" viewBox="0 0 ${W} ${H}" role="img" aria-label="One photographic plate: the corona, and six stars, each drawn as two trails with a clear gap between them, the first about four times the length of the second."><rect width="${W}" height="${H}" fill="#0a1016"/>${s}</svg>`;
   },
 
   /* the photometer drum: the pen rides on the light */

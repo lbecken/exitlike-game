@@ -13,10 +13,16 @@ const txt = id => JSON.stringify(D(id));
 
 { // the true time: the camp clock's own minute against the beat from Greenwich
   const t = D('tape'), beat = t.beats[0][0], tick = t.ticks[0];
+  const first = (t.note.match(/first beat is (\d+)\s*h\s*(\d+)\s*m\s*(\d+)\s*s/) || []).slice(1).map(Number);
+  const gmtAtBeat = (first[0] - 2) * 3600 + first[1] * 60 + first[2]; // seconds past two, Greenwich
   const campAtTick = (+tick[1].match(/(\d+)\s*h/)[1] - 2) * 3600 + (+tick[1].match(/(\d+)\s*m/)[1]) * 60;
-  const fast = campAtTick - (tick[0] - beat); // the beat is 2 h 00 m 00 s at Greenwich
+  const fast = campAtTick - (gmtAtBeat + (tick[0] - beat));
   const fell = D('drum').dark[0], gmt = fell - fast;
-  test('the tape gives the camp clock’s error, and nothing else states it', fast === 110 && !/\d\s*h\s*\d+\s*m\s*\d+\s*s/.test(t.note || ''), fast + ' s fast');
+  test('the tape gives the camp clock’s error', fast === 110, fast + ' s fast');
+  test('  the tape runs across the dark, so Mr Dunne’s key is an alibi for it', t.from + gmtAtBeat <= D('drum').dark[0] - fast && gmtAtBeat + t.to >= D('drum').dark[1] - fast, `tape ${gmtAtBeat}–${gmtAtBeat + t.to} s past two, Greenwich; the dark ${D('drum').dark[0] - fast}–${D('drum').dark[1] - fast}`);
+  test('  his key is pressed right through it', t.out.filter(x => x >= D('drum').dark[0] - fast - gmtAtBeat && x <= D('drum').dark[1] - fast - gmtAtBeat).length >= 9, t.out.length + ' strokes in all');
+  const narrative = ['what', 'surgeon', 'stations', 'rate', 'count', 'plan', 'harcourt'];
+  test('  and no paper simply states the Greenwich hour the dark began', !narrative.some(id => /seventeen minutes past two|2 h 17|2:17/.test(txt(id))), narrative.filter(id => /seventeen|2 h 17/.test(txt(id))).join(' ') || 'none of them');
   only('the true time', [n3(2 * 100 + Math.floor(gmt / 60))], A.gmt);
   need('the tape (the camp clock’s error)', [n3(200 + Math.floor(fell / 60)), n3(200 + Math.floor(gmt / 60))]);
   need('the drum (the moment the pen fell)', [n3(200), n3(200 + Math.floor(gmt / 60))]);
@@ -76,7 +82,8 @@ const txt = id => JSON.stringify(D(id));
     const shift = t.stars.map(([n, x, y], i) => [jan[i][1] * s - x, jan[i][2] * s - y]);
     return uniq(shift.map(([a, b]) => a.toFixed(1) + ',' + b.toFixed(1))).length > 1;
   }));
-  test('  the pocket book names the same star', item('harcourt').data.html.includes(String(wrong[0])), 'star ' + wrong[0]);
+  test('  no paper names the star outright', !C.stages.flatMap(s2 => s2.items.C).some(i => new RegExp('\\b' + wrong[0] + '\\b').test(JSON.stringify(i.data || ''))), 'star ' + wrong[0]);
+  test('  but the pocket book says there is one to find', /has been moved/.test(item('harcourt').data.html), '');
 }
 { // what Greenwich answered, after the wire damaged it
   const code = Object.fromEntries(D('code').rows.map(([n, w]) => [w, n])), text = D('cable').text;
@@ -89,7 +96,8 @@ const txt = id => JSON.stringify(D(id));
   test('one group of the cable came in damaged', broken.length === 1, broken.join(' '));
   const fixes = Object.keys(code).filter(w => w[0] === broken[0][0]);
   test('  the code puts it right in exactly one way', fixes.length === 1, broken[0] + ' can only be ' + fixes[0]);
-  test('  and every consonant in the book keeps its own vowel', Object.keys(code).every(w => Object.keys(code).filter(x => x[0] === w[0]).length === 1));
+  test('  no two figures share a consonant, and the book says the consonant carries the figure', Object.keys(code).every(w => Object.keys(code).filter(x => x[0] === w[0]).length === 1) && /consonant carries the figure/.test(D('code').note), '');
+  test('  the vowel on its own would not decide it, which is why the book says so', Object.keys(code).filter(w => w[1] === broken[0][1]).length > 1, Object.keys(code).filter(w => w[1] === broken[0][1]).join(' or '));
   const nums = groups.map(g => g.map(w => code[w] !== undefined ? code[w] : code[fixes[0]]).join(''));
   only('what Greenwich answered', [n3(nums.at(-1))], A.lens);
   test('  the plate numbers are the January box', nums.slice(0, 2).join('-') === D('boxes').rows[0][3].replace(' to ', '-'), nums.slice(0, 2).join(' to ') + ' against ' + D('boxes').rows[0][3]);
@@ -97,6 +105,8 @@ const txt = id => JSON.stringify(D(id));
 }
 { // the verdict: five hands leave their own marks, and one does not
   const V = C.verdict, S = sol.verdict, item2 = id => C.stages.flatMap(s2 => s2.items.C).find(i => i.id === id);
+  const vp = D('vplate');
+  test('  her plate shows two openings, the first four times the second, with a gap between', vp.open.length === 2 && (vp.open[0][1] - vp.open[0][0]) === 4 * (vp.open[1][1] - vp.open[1][0]) && vp.open[1][0] - vp.open[0][1] >= 20, `${vp.open[0][1] - vp.open[0][0]} s then ${vp.open[1][1] - vp.open[1][0]} s, ${vp.open[1][0] - vp.open[0][1]} s shut between`);
   const record = { verrall: ['vplate', d => d.open.length >= 2], rastelli: ['spectro', d => d.cranks.length >= 2],
     dunne: ['tape', d => (d.out || []).length >= 8], veale: ['band', d => (d.out || []).length >= 3], lowe: ['count', d => d.rows.length > 6] };
   V.suspects.filter(x => x.id !== S.who).forEach(x => { const [id, ok] = record[x.id] || [];
