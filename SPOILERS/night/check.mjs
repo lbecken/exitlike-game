@@ -24,6 +24,7 @@ const txt = id => JSON.stringify(D(id));
 }
 { // how long the dark lasted: her count, corrected by the two pricks
   const d = D('drum'), fell = d.dark[0], pricks = d.pricks.map(([t, lab]) => [t - fell, +lab.match(/\d+/)[0]]);
+  test('  she called nought as the pen fell, so her counts and the seconds start together', D('count').rows[0][0] === '0', 'her first entry is ' + D('count').rows[0][0]);
   const rate = pricks.map(([s, c]) => s / c);
   test('both pricks give the same rate for her counting', uniq(rate.map(r => r.toFixed(4))).length === 1, rate[0].toFixed(2) + ' s a count');
   const last = Math.max(...D('count').rows.map(r => +r[0]));
@@ -35,7 +36,8 @@ const txt = id => JSON.stringify(D(id));
 { // there and back
   const st = D('plan').stations, pace = D('plan').pace, pier = st.find(s => s[0] === 7);
   const far = st.filter(s => s[0] !== 7).map(([n, x, y]) => [n, Math.hypot(x - pier[1], y - pier[2])]).sort((a, b) => a[1] - b[1]);
-  test('one instrument is nearer the pier than the rest, and by a clear margin', far[1][1] - far[0][1] > 0.8, `station ${far[0][0]} at ${far[0][1].toFixed(2)} squares, next ${far[1][0]} at ${far[1][1].toFixed(2)}`);
+  test('one instrument is nearer the pier than the rest, and by a clear margin', far[1][1] - far[0][1] > 1, `station ${far[0][0]} at ${far[0][1].toFixed(2)} squares, next ${far[1][0]} at ${far[1][1].toFixed(2)}`);
+  test('  every station stands on a crossing of the ruling', st.every(([, x, y]) => x % 1 === 0 && y % 1 === 0));
   test('  the nearest stands a whole number of squares away', Math.abs(far[0][1] - Math.round(far[0][1])) < 1e-9, far[0][1] + ' squares');
   only('there and back', [n3(far[0][1] * pace * 2)], A.paces);
   test('  it is the four-inch camera, and the man at it is the one who did it', +item('stations').data.rows.find(r => r[0] === far[0][0])[2].includes('Pike') === 1 || item('stations').data.rows.find(r => r[0] === far[0][0])[2].includes('Pike'), item('stations').data.rows.find(r => r[0] === far[0][0])[2]);
@@ -82,7 +84,7 @@ const txt = id => JSON.stringify(D(id));
   need('the code book', [n3(nums.at(-1)), 'CEFO']);
 }
 { // the verdict: five hands are busy and one is not
-  const V = C.verdict, S = sol.verdict;
+  const V = C.verdict, S = sol.verdict, item = id => C.stages.flatMap(s2 => s2.items.C).find(i => i.id === id);
   const held = { verrall: 'shutter', rastelli: 'cranked', dunne: 'keyed', veale: 'nudge', lowe: 'counted aloud' };
   const rows = item('others').data.rows;
   V.suspects.filter(s => s.id !== S.who).forEach(s => {
@@ -91,7 +93,14 @@ const txt = id => JSON.stringify(D(id));
   });
   test('verdict: the one left has no such record', !rows.some(r => r[0].toLowerCase().includes(S.who)), S.who);
   test('  the paper that catches him is on the list the player is offered', S.proofs.every(p => V.proofs[p]), S.proofs.join(' '));
-  test('  his plates give him away twice over', D('plates').rows.filter(r => r.notch === 'edge').length === 2 && D('plates').rows.filter(r => r.notch === 'edge').every(r => !r.corona), D('plates').rows.filter(r => r.notch === 'edge').map(r => r.n).join(' and '));
+  const heard = D('count').rows.filter(r => /answered|shutter|strip|half minute/.test(r[1])).map(r => [+r[0], r[1]]);
+  const late = heard.filter(([c]) => c > 150).map(([, w]) => w).join(' ');
+  test('  more than one person goes unheard in the second half of the dark', V.suspects.filter(s2 => !late.includes(s2.name.split(' ').pop())).length >= 3, 'heard after 150: ' + (late || 'nobody'));
+  const hands = item('others').data.rows;
+  test('  but only one has nothing that a hand had to do', hands.length === V.suspects.length - 1 && !hands.some(r => r[0].toLowerCase().includes(S.who)), hands.length + ' of the six');
+  const jan = D('plates').rows.filter(r => r.notch === 'edge'), may = D('plates').rows.filter(r => r.notch !== 'edge');
+  test('  the plates out of the January box show no corona at all', jan.length && jan.every(r => !r.corona), jan.map(r => r.n).join(', '));
+  test('  and the plates he really made are as many as he had time for', may.length === +sol.locks.slide.ok && may.every(r => r.corona), may.length + ' with a corona, ' + (+sol.locks.slide.ok) + ' possible');
   test('  and those two numbers are from the May box, so they were renumbered', D('plates').rows.every(r => +r.n >= 601 && +r.n <= 680), '');
 }
 { // the sealed file matches the solutions

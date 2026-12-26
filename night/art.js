@@ -19,10 +19,10 @@ ART.add({
     const W = 520, L = 56, w = W - L - 14, x = t => L + (t - d.from) / (d.to - d.from) * w;
     let s = '';
     for (let t = d.from; t <= d.to; t += 10) s += `<path d="M${x(t).toFixed(1)} 34V${t % 60 ? 40 : 128}" stroke="#ded7bd" stroke-width="${t % 60 ? .8 : 1.6}"/>`;
-    d.inmarks.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} 44V74" stroke="#1d3b47" stroke-width="4" stroke-linecap="round"/>` + (lab ? T(x(t), 26, lab, t > d.to - 60 ? 'end' : 'start', 13, 500) : '') });
+    d.inmarks.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} 44V74" stroke="#1d3b47" stroke-width="4" stroke-linecap="round"/>` + (lab ? T(Math.min(Math.max(x(t), L + 10), 520 - 24), 30, lab, t === d.to ? 'end' : t === d.from ? 'start' : 'middle', 12, 700) : '') });
     d.out.forEach(t => { s += `<path d="M${x(t).toFixed(1)} 96V126" stroke="#a3200f" stroke-width="3" stroke-linecap="round"/>` });
     return `<p>${d.note || ''}</p><svg class="tape" viewBox="0 0 ${W} 170" role="img" aria-label="A paper tape. Above, the Greenwich signal: a stroke at every minute from the start of the signal to its end. Below, ten shorter strokes in another hand. Written across it: ${d.stamp}"><rect x="0" y="12" width="${W}" height="134" fill="#fbfaf3" stroke="#c9c2a8"/>${s}
-      ${T(L, 86, 'Greenwich, in', 'start', 12, 700)}${T(L, 140, 'ours, out', 'start', 12, 700)}
+      ${T(L - 8, 62, 'Greenwich', 'end', 11, 700)}${T(L - 8, 74, 'coming in', 'end', 11, 700)}${T(L - 8, 112, 'Mr Dunne', 'end', 11, 700)}${T(L - 8, 124, 'going out', 'end', 11, 700)}
       <text x="${W - 14}" y="160" text-anchor="end" font-size="14" class="hand">${d.stamp}</text></svg>`;
   },
 
@@ -41,13 +41,14 @@ ART.add({
   /* the camp, ruled in squares of twenty-five paces */
   campplan: d => {
     const px = 46, py = 30, sq = 46; // one square on the paper is one square of paces
-    const st = (n, cx, cy, lab) => { const x = px + cx * sq, y = py + cy * sq; return `<circle cx="${x}" cy="${y}" r="15" fill="#a3200f"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n}</text><text x="${x}" y="${y - 22}" text-anchor="middle" font-size="14" fill="#13262d">${lab}</text>` };
+    const st = (n, cx, cy, lab) => { const x = px + cx * sq, y = py + cy * sq, below = cy < 0.5 || lab === 'pier';
+    return `<circle cx="${x}" cy="${y}" r="15" fill="#a3200f"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n}</text><text x="${x}" y="${below ? y + 34 : y - 22}" text-anchor="middle" font-size="14" fill="#13262d">${lab}</text>` };
     let grid = '';
     for (let i = 0; i <= 10; i++) grid += `<path d="M${px + i * sq} ${py}V${py + 7 * sq}" stroke="#cfe0dd"/><path d="M${px} ${py + i * sq % (7 * sq + 1)}H${px + 10 * sq}" stroke="#cfe0dd"/>`;
     for (let j = 0; j <= 7; j++) grid += `<path d="M${px} ${py + j * sq}H${px + 10 * sq}" stroke="#cfe0dd"/>`;
     return `<p>Drawn by Mr Veale, ruled in squares of ${d.pace} paces. The pier is below the cliff; the path down it is counted in the squares like everything else.</p>
-    <svg class="plan" viewBox="0 0 560 290" role="img" aria-label="The camp on the plateau, ruled in squares of twenty-five paces. Station 1 the astrographic camera, 2 the spectrograph, 3 the chronometer tent, 4 the four-inch camera, 5 the coelostat drive, 6 the photometer and the count, 7 the pier. Station 4 stands three squares from the pier; every other instrument is further off.">
-      <rect width="560" height="290" fill="#eef6f4"/>${grid}
+    <svg class="plan" viewBox="0 0 560 340" role="img" aria-label="The camp on the plateau, ruled in squares of twenty-five paces. Station 1 the astrographic camera, 2 the spectrograph, 3 the chronometer tent, 4 the four-inch camera, 5 the coelostat drive, 6 the photometer and the count, 7 the pier. Station 4 stands three squares from the pier; every other instrument is further off.">
+      <rect width="560" height="340" fill="#eef6f4"/>${grid}
       <path d="M${px} ${py + 4.5 * sq}h${10 * sq}" stroke="#7fa6a0" stroke-width="3" stroke-dasharray="7 5"/>${T(px + 8, py + 4.5 * sq - 8, 'the cliff', 'start', 14)}
       <path d="M${px} ${py + 6.1 * sq}h${10 * sq}" stroke="#5fb4c6" stroke-width="12"/>${T(px + 10 * sq, py + 6.1 * sq + 26, 'the sea', 'end', 14)}
       ${d.stations.map(s2 => st(...s2)).join('')}</svg>`;
