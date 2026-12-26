@@ -234,7 +234,7 @@ function story(end) {
   const seen = store.get(seenKey()); if (seen === null || $('#card').open || +seen >= R.stage) return;
   const n = R.stage, done = () => { store.set(seenKey(), String(n)); update() };
   if (end && !C.verdict) return card('The safe opens', X.after.map(esc), 'Back to the start', () => { done(); location.href = location.pathname });
-  const s = X.stages[end ? (X.stages.end ? 'end' : 's5') : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
+  const s = X.stages[end ? (X.stages.end ? 'end' : 's5') : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after && i.kind !== 'lock').map(i => i.name);
   if (!s) return done();
   scrollTo(0, 0); card(s.title, s.text.map(esc).concat(fresh.length ? [`<b>New on your desk:</b> ${fresh.join(', ')}.`] : []), 'Go on', done);
 }

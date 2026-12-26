@@ -74,7 +74,7 @@ export default {
       solution: 'Two. One at one o’clock who knew the house and went out through the linen cupboard, and one at two who pressed the button three times over. Nothing was ever carried up, and the dead man did neither.',
       fact: 'Two people went into 214 after midnight: one at one o’clock who left through the linen cupboard, and one at two who pressed the button three times over.' },
     missing: { ok: '940',
-      near: { 730: 'One of the five was paid off on the 14th, after the telegram went. It was still owing on the 13th.', 920: 'That is the five leaves you can still read.', 940: '', 180: 'That is one leaf of the five.' },
+      near: { 730: 'One of the five was paid off on the 14th, after the telegram went. It was still owing on the 13th.', 920: 'That is the five leaves you can still read.', 180: 'That is one leaf of the five.' },
       hints: ['The index of accounts is at the front desk, the cash book is in the bell room, and what Brenner wired to Basel on the 13th is at the telegraph office.',
         'His telegram gives the total of all six unpaid accounts as they stood on the 13th. Five of the six can still be read in the index.',
         'Mind the cash book: one guest paid his whole account in cash on the 14th, after the telegram had gone. On the 13th it was still owing. The stub of the cut leaf will tell you whether your sum is right.'],
