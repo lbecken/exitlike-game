@@ -14,7 +14,7 @@ const must = (c, m) => { if (!c) throw new Error(m) }, shot = async (s, n) => sh
 const ok = s => P[s].locator('#cardok').click(), okAll = () => Promise.all(S.map(ok));
 const set = async (id, code, by) => { for (let i = 0; i < 3; i++) { const p = P[by || S[i]]; for (let n = 0; n < +code[i]; n++) { await p.locator(`#u${id}${i}`).click(); await p.waitForFunction(([id, i, v]) => document.getElementById(`u${id}${i}`).nextElementSibling.textContent === String(v), [id, i, n + 1]) } } };
 try {
-  await P.F.goto(base); if (shots) { await P.F.waitForTimeout(600); await shot('F', '0-lobby') }
+  await P.F.goto(base); await P.F.click('#c-prologue'); if (shots) { await P.F.waitForTimeout(600); await shot('F', '0-lobby') }
   await P.F.click(mode === 'online' ? '#goOnline' : '#goLocal'); const link = await P.F.inputValue('#invite'); await Promise.all([P.B.goto(link), P.T.goto(link)]);
   for (const s of S) { await P[s].fill('#myname', { F: 'Anna', B: 'Ben', T: 'Cleo' }[s]); await P[s].click('#s-' + s) }
   await P.F.locator('#begin:enabled').waitFor(); await shot('T', '1-seats'); await P.B.click('#begin'); await okAll(); log('three players seated, game begun');

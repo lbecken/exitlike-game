@@ -35,7 +35,7 @@ const send = e => S.push({ ...e, at: S.now() }).catch(() => toast('That did not 
 
 /* ---------- lobby ---------- */
 function lobby() {
-  S = null; const on = SYNC.canPlayOnline(); let pick = GAME.cases.main.verdict ? 'main' : 'prologue';
+  S = null; const on = SYNC.canPlayOnline(); let pick = 'prologue';
   screen(`<header class="hero">${ART.hall()}<div class="title"><h1>The Dead Man Rang Twice</h1><p>Grand Hotel Altenfels, 1910 and 1911</p></div></header>
   <main class="lobby"><p class="lead">A mystery for three people in three places, talking on a call. Each of you sees different papers. Nobody can solve it alone.</p>
   <h2>What would you like to play?</h2><div class="choice" id="cases"></div>
@@ -44,7 +44,7 @@ function lobby() {
     <div><h3>Three windows on this computer</h3><p>To see how the desks work together. Nothing leaves your computer.</p><button class="btn" id="goLocal">Open a local room</button></div>
     <div><h3>Alone, to look around</h3><p>One window. You switch between the three desks yourself.</p><button class="btn" id="goSolo">Look around alone</button><button class="btn" id="again" hidden>Start again from the beginning</button></div></div>
   <p class="soft">Best on a laptop or tablet. Have your call running before you start, and keep the sound on.</p></main>`);
-  const draw = () => put('cases', Object.keys(GAME.cases).filter(k => GAME.cases[k].blurb).map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${GAME.cases[k].blurb} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
+  const draw = () => put('cases', ['main', 'prologue', 'practice'].filter(k => GAME.cases[k]?.blurb).map(k => `<button id="c-${k}" data-c="${k}" aria-pressed="${k === pick}"><b>${GAME.cases[k].title}</b><span>${GAME.cases[k].blurb} ${GAME.cases[k].time[0].toUpperCase() + GAME.cases[k].time.slice(1)}.</span></button>`).join('')), oldSolo = () => store.keys(`altenfels-room-solo-${pick}/`);
   const label = () => { $('#goSolo').textContent = oldSolo().length ? 'Go on where you stopped' : 'Look around alone'; $('#again').hidden = !oldSolo().length };
   draw(); label(); $('#cases').onclick = e => { const b = e.target.closest('button'); if (b) { pick = b.dataset.c; draw(); label() } };
   $('#again').onclick = () => { oldSolo().forEach(k => store.del(k)); store.del('altenfels-seen-solo-' + pick); $('#goSolo').click() };
@@ -137,6 +137,7 @@ function drawTable() {
   const st = C.stages[R.stage], sh = shown().map(anyItem).filter(Boolean);
   put('onthetable', !sh.length ? '' : `<section class="tabletop"><h2>On the table<small>All three of you see these</small></h2><div class="sheets">${sh.map(i => sheet(i, true)).join('')}</div></section>`);
   if (st?.table?.kind === 'strips') return drawStrips(st.table);
+  if (st?.table?.kind === 'overlay') return drawOverlay(st.table);
   if (!st?.dial) return put('table', '');
   const num = seat === 'B', mine = num ? [] : GAME.wishes[seat];
   put('table', `<section class="tabletop"><h2>The dial, on the table<small>Everyone sees it</small></h2><p>${num ? 'You see the numbers. The other two do not. They can lay the words, you cannot. Guide them.' : 'Lay your four words: choose one, then choose a place. Your colleague lays the other four. Only the bell room sees the numbers.'}</p><div class="dialbox"><div class="dial">
@@ -150,6 +151,18 @@ function drawStrips(t) {
   put('table', `<section class="tabletop"><h2>The sack from the waste baskets<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
   <div class="slots">${Array.from({ length: t.slots }, (_, k) => slot(k + 1)).join('')}</div>
   <h3>Still in the sack</h3><div class="slots tray">${tray.length ? tray.map(i => `<button class="slot2" id="pc${i}" data-a="piece" data-i="${i}" aria-pressed="${ui.piece === i}">${ART.piece(t, i)}</button>`).join('') : '<p>Nothing left in it.</p>'}</div></section>`);
+}
+
+const bare = kind => ART.draw({ kind, data: {} }).replace(/^<p>[\s\S]*?<\/p>/, '');
+function drawOverlay(t) {
+  const sc = +(S.live.ovs ?? 0), dx = +(S.live.ovx || 0), dy = +(S.live.ovy || 0);
+  const arrow = [['x', -1, '←', 'left'], ['x', 1, '→', 'right'], ['y', -1, '↑', 'up'], ['y', 1, '↓', 'down']];
+  put('table', `<section class="tabletop"><h2>${esc(t.title)}<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
+  <div class="ovbox">${bare(t.under)}<div class="ovtop" style="transform:translate(${dx}%,${dy}%) scale(${t.scales[sc]})">${bare(t.over)}</div></div>
+  <div class="ovctl">${arrow.map(([k, d, l, w]) => `<button id="ov${k}${d > 0 ? 'p' : 'm'}" data-a="ov" data-k="${k}" data-d="${d}" aria-label="Move the chart ${w}">${l}</button>`).join('')}
+  <button id="ovz" data-a="ov" data-k="z" data-d="0" aria-label="Put the chart back where it was">Back to the corner</button>
+  <span>Scale:</span>${t.scales.map((v, i) => `<button id="ovs${i}" data-a="ovs" data-i="${i}" aria-pressed="${i === sc}" aria-label="Scale ${i + 1} of ${t.scales.length}">${i + 1}</button>`).join('')}
+  <span class="soft">chart at ${dx}% across, ${dy}% down, scale ${sc + 1}</span></div></section>`);
 }
 
 /* ---------- verdict ---------- */
@@ -240,6 +253,8 @@ const ACT = {
   hint: d => { if (ui.confirm !== d.l) { ui.confirm = d.l; return update() } ui.confirm = null; send({ t: 'hint', l: d.l, n: (R.hints[d.l] || 0) + 1, s: seat }) },
   unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch = (ui.sketch || 0) + 1; turnPlate() }, ring: d => ringBells(+d.v),
   pick: d => { ui.pick = ui.pick === d.w ? null : d.w; update() },
+  ov: d => { if (d.k === 'z') { S.set('ovx', 0); return S.set('ovy', 0) } const k = 'ov' + d.k; S.set(k, Math.max(-20, Math.min(40, +(S.live[k] || 0) + +d.d))) },
+  ovs: d => S.set('ovs', +d.i),
   piece: d => { ui.piece = ui.piece === +d.i ? null : +d.i; update() },
   slot: d => { const t = C.stages[R.stage].table, k = +d.k, held = t.pieces.findIndex((p, j) => +(S.live['pc_' + j] || 0) === k);
     if (ui.piece == null) { if (held >= 0) S.set('pc_' + held, 0); return } if (held >= 0) S.set('pc_' + held, 0); const i = ui.piece; ui.piece = null; S.set('pc_' + i, k) },

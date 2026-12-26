@@ -148,6 +148,62 @@ console.log('');
   need('telegraph (the register of addresses)', uniq(mi('charges').data.rows.map(r => r[1])));
   need('front desk (who paid for which)', [reg.length, 1]);
 }
+{ // act 3: the key that left its hook
+  const board = mi('rack2').data.rows.filter(r => r[1].startsWith('gone')).map(r => r[0]);
+  const slept = mi('house').data.rows.filter(r => String(r[1]).includes('slept in')).map(r => r[0]);
+  const came = mi('guests').data.rows.filter(r => !String(r[2]).startsWith('awaited')).map(r => r[0]);
+  const gone = board.filter(r => !slept.includes(r));
+  only('act 3: eighth drawer', gone.filter(r => !txt('station').includes('room ' + r)), A.key);
+  const lent = txt('station');
+  need('bell room (which beds were slept in)', board);
+  need('telegraph (what went down the mountain)', gone);
+  test('  the telegraph explains the other empty hook', gone.some(r => lent.includes('room ' + r)), gone.join(' and '));
+  need('front desk (the board)', slept.concat([0]));
+}
+{ // act 3: the push that is on no card
+  const wires = Object.fromEntries(mi('wirecard').data.rows), maker = Object.fromEntries(mi('maker').data.rows);
+  const odd = mi('strip').data.marks.filter(m => !wires[m.w]);
+  test('act 3: one wire on the strip belongs to no room', odd.length === 1 && /no room/.test(maker[odd[0].w]), 'wire ' + odd[0].w);
+  only('ninth drawer', odd.map(m => n3(m.t[0] % 12 * 100 + m.t[1])), A.cupboard);
+  need('front desk (the card of wires)', mi('strip').data.marks.map(m => n3(m.t[0] % 12 * 100 + m.t[1])));
+  need('bell room (the strip)', ['???', A.cupboard]);
+}
+{ // act 3: how many hands
+  const after = mi('strip').data.marks.filter(m => m.t[0] >= 24), wires = Object.fromEntries(mi('wirecard').data.rows);
+  const in214 = after.filter(m => wires[m.w] === 214);
+  test('act 3: room 214 is turned twice after midnight', in214.length === 2, in214.map(m => m.t.join(':')).join(' '));
+  test('  the two are made differently', in214[0].n !== in214[1].n, in214.map(m => m.n + ' notch(es)').join(' then '));
+  test('  the cupboard push falls between them', after.some(m => !wires[m.w] && m.t[0] * 60 + m.t[1] > in214[0].t[0] * 60 + in214[0].t[1] && m.t[0] * 60 + m.t[1] < in214[1].t[0] * 60 + in214[1].t[1]));
+  test('  nothing was ever carried up', has('inventory', 'nothing was ever carried up'));
+  only('tenth drawer', [n3(in214.length)], A.hands);
+}
+{ // act 3: the leaf that was cut out
+  const total = 1860, idx = mi('accounts').data.rows, known = idx.filter(r => typeof r[2] === 'number');
+  test('act 3: the wired total is six accounts', /SIX IN NUMBER/.test(mi('summary').data.text) && /ONE THOUSAND EIGHT HUNDRED AND SIXTY/.test(mi('summary').data.text), '' + total);
+  test('  five of the six leaves can still be read', known.length === idx.length - 1, known.length + ' of ' + idx.length);
+  only('last drawer', [n3(total - known.reduce((a, r) => a + r[2], 0))], A.missing);
+  const paid = mi('cash').data.rows.find(r => /whole account/.test(r[1]))[2];
+  need('bell room (the cash book)', [n3(total - known.reduce((a, r) => a + r[2], 0)), n3(total - paid - known.reduce((a, r) => a + r[2], 0))]);
+  need('telegraph (the wired total)', [n3(total - known.reduce((a, r) => a + r[2], 0)), '???']);
+  need('front desk (the index)', [n3(total), A.missing]);
+  test('  the missing leaf is the Countess’s', idx.find(r => typeof r[2] !== 'number')[1].includes('Barantsova'), idx.find(r => typeof r[2] !== 'number')[0] + '');
+}
+{ // the verdict
+  const V = M.verdict, SOL = sol.main.verdict;
+  const held = { carrel: ['T', 'station'], rieder: ['B', 'disc2'], kreis: ['B', 'dumb'], barantsova: ['F', 'chits'], vaury: ['T', 'phone'], halm: ['F', 'eugen'], pelham: null };
+  V.suspects.forEach(s2 => { const h = held[s2.id]; if (h) test('  ' + s2.id + ' is held at the hour of death by ' + h[1], !!mi(h[1]), '') });
+  const left = d => V.suspects.map(s2 => s2.id).filter(id => !held[id] || held[id][0] === d);
+  test('verdict: one person has nothing at the hour of death', left('').length === 1 && left('')[0] === SOL.answers[0].who, left('').join());
+  ['F', 'B', 'T'].forEach(d => test(`  needs the ${{ F: 'front desk', B: 'bell room', T: 'telegraph office' }[d]}`, left(d).length > 1, left(d).length + ' left without it'));
+  const c = mi('chits').data.rows.filter(r => /brandy/.test(r[2]));
+  test('  the chits show the hole at one o’clock', c.length === 3 && /two/.test(c[1][2]) && /three/.test(c[0][2]) && /three/.test(c[2][2]), c.map(r => r[0] + ' ' + r[2]).join(' · '));
+  test('  the telephone puts Halm at the table at 1:02', has('phone', '1:02'));
+  test('  the proof named for the killer is the chits', SOL.answers[0].proofs.join() === 'chits');
+  test('  the second answer is shown by the doctor’s notes and Lotte’s round', SOL.answers[1].proofs.every(p => V.proofs[p]) && has('cert', '2:25') && has('house', 'violet pastilles'));
+  test('  the killer’s own card is written as the bank describes', has('cards3', '"H. Pelham"') && /BAR THROUGH IT/.test(mi('desc').data.text));
+  const locks = M.stages.flatMap(st => st.locks).map(l => l.id);
+  test('  every lock in the case has an answer, three hints and a fact', locks.every(id => A[id] && sol.main.locks[id].hints.length === 3 && sol.main.locks[id].fact), locks.length + ' locks');
+}
 { // sealed file matches
   const S = JSON.parse(Buffer.from(SEALED, 'base64').toString('utf8'));
   for (const [c, x] of Object.entries(sol)) for (const [id, l] of Object.entries(x.locks)) { let hits = 0; for (let i = 0; i < 1000; i++) if (HASH(id + ':' + String(i).padStart(3, '0')) === S[c].locks[id].ok) hits++; if (hits !== 1 || S[c].locks[id].ok !== HASH(id + ':' + l.ok) || l.hints.length !== 3) test('sealed ' + id, false, hits); }

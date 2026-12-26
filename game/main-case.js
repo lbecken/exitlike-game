@@ -27,7 +27,7 @@ B.push(
 
 T.push(
   { id: 'd4', name: 'Your drawer: what the drum wrote', kind: 'lock', lock: 'doctor' },
-  { id: 'station', name: 'Valley station: register of the 14th', kind: 'table', data: { head: ['Car', 'Direction', 'Passengers'], note: 'The mountain railway runs on the hour and the quarter past. At 8:50 in the evening the avalanche fell across the track and the road. Nothing has moved since.', rows: [['7:15 pm', 'up', 'none'], ['8:15 pm', 'down', 'Mme H. Carrel; Zilli Ott; Netti Ott'], ['8:15 pm', 'up', 'none'], ['9:15 pm', 'up', 'CANCELLED. Mr R. Steiner waited for it and is lodged at the Krone in the valley'], ['after that', '—', 'the line is buried'] ] } },
+  { id: 'station', name: 'Valley station: register of the 14th', kind: 'table', data: { head: ['Car', 'Direction', 'Passengers'], note: 'The mountain railway runs on the hour and the quarter past. At 8:50 in the evening the avalanche fell across the track and the road. Nothing has moved since.', rows: [['7:15 pm', 'up', 'none'], ['8:15 pm', 'down', 'Mme H. Carrel; Zilli Ott; Netti Ott'], ['8:15 pm', 'up', 'none'], ['9:15 pm', 'up', 'CANCELLED. Mr R. Steiner waited for it and is lodged at the Krone in the valley'], ['9:15 pm', 'down', 'CANCELLED'], ['after that', '—', 'the line is buried. The last thing to go down was on the 4 o’clock car on the 13th: the carrier took the lock and key of room 220 to the locksmith in the valley, and they are there still'] ] } },
   { id: 'phone', name: 'Telephone register, the hotel line', kind: 'table', data: { head: ['Time', 'From', 'Who spoke', 'About'], note: 'Every call between the hotel and the valley passes through this office, and the operator writes down the voice he knows.', rows: [['9:04 pm', 'the office', 'Mme Carrel', 'the avalanche, she cannot come up'], ['11:02–11:08 pm', 'the hall cabin', 'the gentleman from 214', 'dictated a telegram to Basel, in code'], ['11:14–11:23 pm', 'the hall cabin', 'Mlle Vaury', 'dictated a telegram to Basel, in code'], ['1:02–1:04 am', 'the smoking room', 'Prof. Halm', 'asked whether the line to the valley was holding'], ['7:40 am', 'the desk', 'Rieder', 'a death in the house. Send the police when the line opens'] ] } },
   { id: 'plate2', name: 'The new word plate, from the maker', kind: 'table', data: { head: ['Number', 'Wish'], note: 'Fitted to every dial in the house on 3 January, after the old plates broke. The numbers run 1 to 8, clockwise.', rows: [[1, 'Fire'], [2, 'Champagne'], [3, 'Hot water'], [4, 'Lift'], [5, 'Newspaper'], [6, 'Doctor'], [7, 'Police'], [8, 'Sledge']] } },
   { id: 'order', name: 'Madame Carrel’s standing order', kind: 'wire', data: { head: 'To the hotel, 9:10 pm, 14 January', text: 'AVALANCHE. UNTIL IT IS CLEARED EVERY ROUND AFTER MIDNIGHT TO TAKE THE CHAPEL AND THE SKI ROOM AS WELL. CARREL' } },
@@ -79,6 +79,39 @@ stages.push({
     { id: 'address', name: 'One address in Basel', owner: 'T', ask: 'The seventh drawer. Two people in this house sent telegrams to the same address in Basel. One of them is the dead man. Which room is the other?' }]
 });
 
+/* ---------------- Act 3: behind the locked door ---------------- */
+const F3 = [
+  { id: 'd8', name: 'Your drawer: the key that left its hook', kind: 'lock', lock: 'key' },
+  { id: 'rack2', name: 'The key board at seven on Sunday morning', kind: 'table', data: { head: ['Hook', 'Key'], note: 'One key to a room, one hook to a key. A guest keeps his key while he is in the house, and every other key hangs here behind the desk. The north-side locks were never changed when the house was done up in 1900, and one old pass key of that side has never come back into the book.', rows: [[203, 'gone from the board'], [205, 'on its hook'], [207, 'gone from the board'], [208, 'on its hook'], [210, 'gone from the board'], [212, 'on its hook'], [214, 'on its hook'], [216, 'gone from the board'], [218, 'gone from the board'], [220, 'gone from the board']] } },
+  { id: 'plan2', name: 'Plan of the second floor', kind: 'plan2' },
+  { id: 'inventory', name: 'What was in room 214', kind: 'table', data: { head: ['Thing', 'Note'], note: 'Written down by Dr Kreis and Lotte on Sunday morning, before the room was locked up.', rows: [['The body, by the window', 'one blow to the left temple'], ['His case, open on the bed', 'papers, a book of blank forms, a ticket to Basel'], ['The book of unpaid accounts of the house', 'one leaf has been cut out close to the stitching'], ['A cold supper on a tray', 'outside the door in the corridor, not touched'], ['No champagne, and no glass', 'nothing was ever carried up'], ['The door to the linen cupboard', 'unbolted on this side'], ['A tin of violet pastilles', 'under the edge of the bed'] ] } },
+  { id: 'accounts', name: 'Index of the unpaid accounts', kind: 'table', data: { head: ['Account', 'Who', 'Owing on 13 January'], note: 'The front desk keeps the numbers; the sums are written on the leaves of the book Brenner carried.', rows: [[406, 'a party gone in December', 120], [408, 'a party gone in December', 260], [411, 'Prof. Halm', 180], [412, 'Countess Barantsova', 'the leaf is gone'], [414, 'Mlle Vaury', 150], [415, 'Mr Pelham', 210]] } },
+  { id: 'cards3', name: 'The registration cards', kind: 'hands', data: { note: 'Every guest fills in his own card at the desk: how many nights he means to stay, and how many pieces of luggage he has.', rows: [[203, 'S. Vaury', 7, 1, 0], [207, 'L. Barantsova', 7, 2, 0], [210, 'E. Halm', 4, 1, 0], [214, 'A. Brenner', 4, 1, 0], [218, 'H. Pelham', 7, 4, 1]] } }];
+
+const B3 = [
+  { id: 'd9', name: 'Your drawer: under the floorboards', kind: 'lock', lock: 'cupboard' },
+  { id: 'wires2', name: 'Where the bell wires run', kind: 'wires2' },
+  { id: 'house', name: 'Lotte’s morning round, Sunday', kind: 'table', data: { head: ['Room', 'What I found'], note: 'The chambermaid writes this up every morning before breakfast.', rows: [[203, 'bed slept in, door locked'], [207, 'bed slept in, door locked, the lady sitting up in her coat, and her violet pastilles spilt over the floor'], [210, 'bed slept in, door locked'], [214, 'door locked, key downstairs. I fetched the house key'], [216, 'bed made up and not touched. The door was standing unlocked'], [218, 'bed slept in, door locked'], ['the linen cupboard', 'the lamp oil spilt on the shelf, and the linen pushed about'] ] } },
+  { id: 'cash', name: 'The cash book', kind: 'table', data: { head: ['Date', 'Received', 'Francs'], note: 'What was paid at the desk this week.', rows: [['12 Jan', 'room 210, part of his account', 60], ['14 Jan', 'room 218, his whole account, in cash', 210], ['14 Jan', 'the valley carrier', 18] ] } }];
+
+const T3 = [
+  { id: 'd10', name: 'Your drawer: what the dial wrote', kind: 'lock', lock: 'hands' },
+  { id: 'maker', name: 'The maker’s certificate for the bells', kind: 'table', data: { head: ['Wire', 'What hangs on it'], note: 'Sent to the office with the bill when the system was renewed. The maker numbers the wires, the hotel numbers the rooms, and the two have never agreed.', rows: [[1, 'a dial, second floor north, in a room'], [3, 'a dial, second floor north, in a room'], [5, 'a dial, second floor north, in a room'], [6, 'a dial, second floor north, in a room'], [7, 'a dial, second floor north, in a room'], [9, 'a dial, second floor north, in a room'], [10, 'a dial, second floor north, in a room'], [11, 'a plain push, second floor north, in no room. For the maids'], [12, 'a plain push, the bath'] ] } },
+  { id: 'drum', name: 'How the drum writes', kind: 'paper', data: { html: '<h4>From the maker, with the drum</h4><p>The paper moves under the pens at one inch the hour. A dial has two pens: one draws a line across the number the hand is set to, the other cuts a notch each time the button is pressed.</p><p>A plain push has no hand and no number. It can only cut notches.</p><p><b>The notches are worth reading.</b> One notch is a servant called. Three or four notches, one upon another, is somebody who does not believe the bell is working.</p>' } },
+  { id: 'summary', name: 'What Brenner wired to Basel on the 13th', kind: 'wire', data: { head: 'No. 137, 13 January, 4:10 pm, to BRENNO BASEL', text: 'ACCOUNTS UNPAID AT THIS HOUSE SIX IN NUMBER TOTAL ONE THOUSAND EIGHT HUNDRED AND SIXTY FRANCS. THE HOUSE CANNOT MEET THE PAYMENT. BRENNER' } },
+  { id: 'desc', name: 'The bank’s description of the man it lost', kind: 'wire', data: { head: 'From the Kantonalbank, 12 December, kept on file at the office', text: 'OUR CASHIER THIRTY ONE YEARS, MIDDLE HEIGHT, SPEAKS FRENCH GERMAN AND ENGLISH. LEFT HANDED. WRITES A SEVEN WITH A BAR THROUGH IT AND A FOUR CLOSED AND LOOPED. HE HAS NEVER IN HIS LIFE BEEN ON A MOUNTAIN.' } }];
+
+stages.push({
+  id: 'a3', name: 'Act 3: behind the locked door', boxNote: 'The last three drawers, and the house itself. The architect’s plan and the electrician’s chart are both on the table, and neither is drawn to the other’s scale.',
+  table: { kind: 'overlay', title: 'The plan and the wires', note: 'Lay the electrician’s chart over the architect’s plan. Move it and try the three scales until the rings sit where the rooms are.', under: 'plan2', over: 'wires2', scales: [0.74, 0.86, 1] },
+  items: { F: F3, B: B3, T: T3 },
+  locks: [
+    { id: 'key', name: 'The key that left its hook', owner: 'F', ask: 'The eighth drawer. One key is not where it should be, and it is not the dead man’s. Which room?' },
+    { id: 'cupboard', name: 'Under the floorboards', owner: 'B', ask: 'The ninth drawer. One wire on the drum’s strip is on no card of the hotel’s. At what time was it pressed? Three figures, e.g. 105.' },
+    { id: 'hands', name: 'What the dial wrote', owner: 'T', ask: 'The tenth drawer. How many people went into room 214 after midnight? Three figures, e.g. 003.' },
+    { id: 'missing', name: 'What is missing from his case', rings: 1, ask: 'The last drawer. A leaf has been cut out of the book of unpaid accounts. How many francs were owing on it?' }]
+});
+
 GAME.cases.main = {
   title: 'The Dead Man Rang Twice', time: 'two to three hours, in three acts', blurb: 'The real case: three acts, twelve locks and an accusation with two questions.',
   intro: ['Grand Hotel Altenfels, Sunday 15 January 1911, ten at night.',
@@ -86,6 +119,20 @@ GAME.cases.main = {
     'Dr Kreis says he died before midnight. The bell room’s drum, which writes by itself, says room 214 rang twice after that: for champagne at one o’clock, and for the police at two. The night porter says he carried the champagne up and the gentleman spoke to him through the door.',
     'The line to the valley is open again and the police can come up at dawn. Madame Carrel, shut out of her own hotel down in the village, wants a name before they do. She has given you the four drawers of her desk, and everything the house wrote down that night.'],
   stages,
-  verdict: null
+  verdict: {
+    name: 'Seven statements', ask: 'Madame Carrel: “The police come up at six. I will give them one name, and I will tell them who rang my bell at two o’clock. Be sure of both.”',
+    q: [{ k: '', legend: 'Who killed Aloys Brenner?', proof: 'Which paper catches this person out?' },
+      { k: '2', legend: 'Who turned the dial to Police at two o’clock?', proof: 'Which paper shows it?' }],
+    suspects: [
+      { id: 'carrel', name: 'Mme Hélène Carrel', room: '—', job: 'the owner, three payments behind', says: 'I went down on the last car at a quarter past eight, and the mountain shut behind me. I have not been inside my own house since.' },
+      { id: 'rieder', name: 'Josef Rieder', room: '—', job: 'night porter', says: 'I walked every round of the night. I carried his champagne up at five past one and he answered me through the door, and I will swear to that.' },
+      { id: 'kreis', name: 'Dr Anselm Kreis', room: '—', job: 'house doctor', says: 'I was with Gassner’s leg until a quarter to twelve, and then in my bed until the Countess rang for me at twenty past two.' },
+      { id: 'barantsova', name: 'Countess Lidia Barantsova', room: 207, job: 'eleven years in this house, and not a franc paid', says: 'I had my supper in the salon and went up at midnight. I did not leave my room again. I rang for the doctor because my heart troubled me.' },
+      { id: 'pelham', name: 'Mr Hugh Pelham', room: 218, job: 'an English climber, with new boots', says: 'I rang for hot water at a quarter past eleven and nobody came, so I went to bed. At twenty to twelve I came down to the cards and stayed till half past two, bar a step outside for a cigar.' },
+      { id: 'vaury', name: 'Mlle Simone Vaury', room: 203, job: 'sells telegraph code books', says: 'I was on the telephone to Basel until nearly half past eleven, and then at the cards until the room closed. I sell code books. What of it?' },
+      { id: 'halm', name: 'Prof. Eduard Halm', room: 210, job: 'writes the same letter every day', says: 'I sat by the fire, went up a little after midnight, and came down again to the cards. I write to a chaplain in Innsbruck. My son is buried there.' }],
+    proofs: { round2: 'Rieder’s round book', chits: 'The night waiter’s chits', strip: 'The drum’s strip', cert: 'Dr Kreis’s certificate and night notes', phone: 'The telephone register', draft: 'Brenner’s torn draft', rack2: 'The key board', inventory: 'What was in room 214', house: 'Lotte’s morning round', desc: 'The bank’s description', cards3: 'The registration cards' },
+    note: 'Thirteen people were in the house. Toni, Lotte and Burri went up to the attic together at half past ten and came down together at six; Gassner could not stand. Madame Carrel vouches for Eugen and Frau Moll, who were on their feet all night in sight of the hall.'
+  }
 };
 }

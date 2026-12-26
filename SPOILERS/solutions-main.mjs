@@ -2,14 +2,14 @@
 export default {
   locks: {
     count: { ok: '013',
-      near: { 15: 'Two of those you counted spent the night in the valley.', 14: 'One of those you counted never reached the hotel.', 12: 'One short. The dead man was in the house too.', 11: 'Two short.', 10: 'Several short.' },
+      near: { '015': 'Two of those you counted spent the night in the valley.', '014': 'One of those you counted never reached the hotel.', '012': 'One short. The dead man was in the house too.', '011': 'Two short.', '010': 'Several short.' },
       hints: ['You have everything you need: the guest list at the front desk, the staff rota in the bell room, and the valley station’s register of who travelled.',
         'Two kinds of people must come off the list, and both are written down in the valley: a guest who never arrived, and those who went down on the last car.',
         'Five guests were upstairs: 203, 207, 210, 214 and 218. Of the ten names on the rota, Zilli and Netti Ott went down at a quarter past eight with Madame Carrel.'],
       solution: 'Five guests, because Mr Steiner never came up, and eight of the ten staff, because the two kitchen maids went down on the last car. Five and eight make thirteen.',
       fact: 'Thirteen people were in the house that night: five guests and eight of the staff.' },
     rounds: { ok: '016',
-      near: { 12: 'That is how many keys he did turn.', 28: 'That is how many keys his book claims.', 22: 'You have counted the rounds before midnight as eight stations too.', 6: 'Count what the book claims, not what is left.', 18: 'Three of the stamps on the disc belong to the morning round.' },
+      near: { '012': 'That is how many keys he did turn.', '028': 'That is how many keys his book claims.', '022': 'You have counted the rounds before midnight as eight stations too.', '006': 'Count what the book claims, not what is left.', '018': 'Three of the stamps on the disc belong to the morning round.' },
       hints: ['You need the round book at the front desk, the disc and the signs for the stations, and Madame Carrel’s standing order from the valley.',
         'The book writes the first two rounds out in full and then says “round as ordered”. The standing order of nine o’clock says what that means after midnight.',
         'Six stations at eleven, six at twelve, and eight at one and at two because of the avalanche: twenty-eight keys claimed. Now count the stamps on the disc that fall in the night.'],
@@ -31,7 +31,7 @@ export default {
       fact: 'Room 214 was turned to Champagne at one o’clock and to Police at two. At twenty past two room 207 asked for a doctor, and wire 11, which is on no card, was pressed at two minutes past one.' }
 ,
     reward: { ok: '350',
-      near: { 614: 'That is the sum he took away with him.', 400: 'That is the end of the sum he took away.', 354: 'One word out. Read the last word of the message again.', 61: 'Three figures, in francs.' },
+      near: { 614: 'That is the sum he took away with him.', 400: 'That is the end of the sum he took away.', 354: 'One word out. Read the last word of the message again.', '061': 'Three figures, in francs.' },
       hints: ['You need both forms of the telegram — the first at the telegraph office, the second in the bell room — and both volumes of the commercial code. The office has A to L; volume II is lying at the front desk.',
         'Eleven words of five letters is fifty-five letters, and you have fifty-four. Read from the beginning until the words stop making sense, then read from the end backwards.',
         'From the front: ABLOC BARIM RAMIS. From the end: KUDEM VOMID IRMUS WANIR GANOL TIRAB ETRAB. That leaves DOMA stranded in the middle, with one letter blown off it.'],
@@ -51,10 +51,55 @@ export default {
         'Three went to BRENNO BASEL: number 137 on the 13th, 144 at 11:08 on the 14th, and 145 at 11:23. The ledger says which room paid for each.'],
       solution: 'Telegrams 137, 144 and 145 all went to BRENNO BASEL. Number 144 is Brenner’s own, dictated at 11:08. The ledger charges 137 and 145 to room 203.',
       fact: 'Besides the dead man, only room 203 wires the bank’s address in Basel, and sent one a quarter of an hour after he did.' }
+,
+    key: { ok: '216',
+      near: { 214: 'That key hung on its hook all night, which is the whole difficulty.', 218: 'That key is in its guest’s pocket.', 220: 'That lock and key are in the valley, at the locksmith’s.', 207: 'With the lady, as it should be.' },
+      hints: ['The key board is at the front desk, Lotte’s morning round is in the bell room, and the valley knows which guest never came up at all.',
+        'A key is either with its guest or on its hook. Two rooms break the rule.',
+        'Six hooks are empty and only four guests slept in the house. Of the two left over, one went down the mountain on the 13th with the carrier, and the other is 216.'],
+      solution: 'Keys gone from the board: 203, 207, 210, 216, 218, 220. Four of those rooms were slept in by their guests. The key of 220 went down to the locksmith on the 13th. That leaves 216, whose guest never came up the mountain at all, and whose door Lotte found standing unlocked. The answer is 216.',
+      fact: 'The key of 216, the empty room beside the dead man, was gone from its hook, and the door of 216 stood unlocked all night.' },
+    cupboard: { ok: '102',
+      near: { 100: 'That is the dial of 214, not the push.', 200: 'The push was not touched then.', 105: 'That is what the night porter wrote in his book.', 220: 'That is room 207 ringing for the doctor.' },
+      hints: ['You want the hotel’s card of wires from the first act, the maker’s certificate at the telegraph office, and the chart and the plan that lie on the table.',
+        'Every wire on the hotel’s card belongs to a room. One wire on the strip is on no card at all, and the maker says it hangs in no room.',
+        'Lay the chart over the plan — the middle scale, and a little across and down — and wire 11 falls between 214 and 216, where the linen cupboard is. Now find wire 11 on the strip.'],
+      solution: 'Wire 11 is the maids’ push in the linen cupboard between 214 and 216, which has a door into each room and none into the corridor. The strip shows it pressed once, at 1:02.',
+      fact: 'The linen cupboard between 214 and 216 has a door into each room and none to the corridor. Its push was pressed at two minutes past one.' },
+    hands: { ok: '002',
+      near: { '001': 'The two calls were not made by the same hand.', '003': 'Only two can be shown.', '000': 'Somebody turned that hand. The dead cannot.', 214: 'A number of people, not a room.' },
+      hints: ['The strip is in the bell room, the maker’s note on how the drum writes is at the telegraph office, and the list of what was in the room is at the front desk.',
+        'Ask how each call was made, not only when: one notch, or three. And ask whether anything was ever carried up.',
+        'At one o’clock, one notch, and two minutes later the push in the cupboard. At two o’clock, three notches together, which the maker says is somebody who does not believe the bell is working.'],
+      solution: 'Two. One at one o’clock who knew the house and went out through the linen cupboard, and one at two who pressed the button three times over. Nothing was ever carried up, and the dead man did neither.',
+      fact: 'Two people went into 214 after midnight: one at one o’clock who left through the linen cupboard, and one at two who pressed the button three times over.' },
+    missing: { ok: '940',
+      near: { 730: 'One of the five was paid off on the 14th, after the telegram went. It was still owing on the 13th.', 920: 'That is the five leaves you can still read.', 940: '', 180: 'That is one leaf of the five.' },
+      hints: ['The index of accounts is at the front desk, the cash book is in the bell room, and what Brenner wired to Basel on the 13th is at the telegraph office.',
+        'His telegram gives the total of all six unpaid accounts as they stood on the 13th. Five of the six can still be read in the index.',
+        'Mind the cash book: one guest paid his account in cash on the 14th, after the telegram had gone. On the 13th it was still owing.'],
+      solution: '1,860 francs were owing on the 13th. The five leaves still named come to 120 + 260 + 180 + 150 + 210 = 920. The leaf that was cut out is 940 francs, and the index says it is account 412, the Countess’s.',
+      fact: 'The leaf cut out of Brenner’s book of unpaid accounts is account 412, the Countess’s, with 940 francs owing on it.' }
+  },
+  verdict: {
+    answers: [
+      { who: 'pelham', proofs: ['chits'], right: 'You named Hugh Pelham, and you were right.', wrong: 'You named the wrong person. Aloys Brenner was killed by Hugh Pelham, in 218.' },
+      { who: 'barantsova', proofs: ['cert', 'house'], right: 'And the hand at two o’clock was the Countess’s, as you said.', wrong: 'And it was Countess Barantsova who turned the dial to Police at two o’clock.' }],
+    story: ['Brenner died between eight minutes past eleven and half past, with his telephone call hardly cold. At that moment every other person in the house is held somewhere by a paper nobody wrote on purpose: a chit, a stamped disc, a dumbwaiter, an operator’s register. Pelham has nothing but his own dial, and 218 is nine steps from 214.',
+      'He took the key of the empty 216 from the board while Rieder was on his eleven o’clock round, and came through the linen cupboard. At one o’clock he went back the same way and turned the hand to Champagne, so that the death should look later than it was; in the dark he put his shoulder against the maids’ push at two minutes past. Those ten minutes are the hole in his evening. The waiter wrote brandy for three at half past twelve, brandy for two at one o’clock, and three again at a quarter past.',
+      'He is the cashier the Kantonalbank lost on the night of 11 November. Brenner knew his face and meant to be sure of his hand before he sent the room number: the card of 218 is written with a barred seven and a closed, looped four, exactly as the bank described.',
+      'At two o’clock the Countess let herself in with the old north-side pass key she has kept since she gave up 214 in 1900, to take back the leaf of her account before the bank could read it. She found him dead, turned the hand to Police, pressed three times because no bell could be heard anywhere in that house, and went to her room with the leaf. At twenty past two she rang for the doctor, who found her sitting on her bed in her coat and boots.'],
+    others: [['Mme Carrel', 'was in the valley from a quarter past eight, as the station register says.'],
+      ['Rieder', 'lied. He slept from half past twelve, wrote up two rounds he never walked and a champagne he never carried, and has done it for years.'],
+      ['Dr Kreis', 'told the truth. His hour of death is the thing that breaks the case open.'],
+      ['Mlle Vaury', 'is the bank’s own agent, sent up after the same man, which is why she wired Basel a quarter of an hour after Brenner did.'],
+      ['Prof. Halm', 'writes every day to the chaplain who keeps his son’s grave at Innsbruck. Nothing more than that.']],
+    teaser: 'Madame Carrel keeps her hotel. The leaf of account 412 goes into the stove, the bank is paid out of the reward and a mortgage she will talk about later, and the three of you are asked to stay on the night staff. The Altenfels has a way of needing you.'
   },
   stages: {
+    a3: { title: 'The valley has answered', text: ['“A bank inspector, then, and not a commercial traveller,” says Madame Carrel. “And he had found somebody in my house. That is a motive, and I would rather it were not one of my guests.”', 'The last three drawers hold the house itself: the plan of the second floor, the electrician’s chart, the key board, and what Dr Kreis and Lotte wrote down in the room before it was locked.'] },
+    end: { title: 'The last drawer is open', text: ['“The police come up at six,” says Madame Carrel. “I will give them one name. And I will tell them who rang my bell at two o’clock, because I will not have the wrong person taken away for it.”', 'Every paper of all three desks is on the table now. Seven people. Take your time, and seal your own answer before you say a word.'] },
     a2: { title: 'The four drawers are open', text: ['“So he was dead before midnight, and my night porter was asleep,” says Madame Carrel. “And somebody was in that room twice while he lay there.”', 'In the four drawers: a sack of torn paper from the waste baskets, two volumes of a commercial code, and the telegrams of the whole week. The line to the valley is yours until dawn.'] }
   },
-  after: ['That is as far as the case is built. Act 2 and act 3 are still on the drawing board.',
-    'What you have so far: the night porter stopped walking at half past twelve, nobody can place Brenner after eight minutes past eleven, and two rooms turned their dials in the small hours.']
+  after: null
 };
