@@ -136,11 +136,20 @@ const where = w => +(S.live['w_' + w.replace(' ', '')] || 0), WISH = [...GAME.wi
 function drawTable() {
   const st = C.stages[R.stage], sh = shown().map(anyItem).filter(Boolean);
   put('onthetable', !sh.length ? '' : `<section class="tabletop"><h2>On the table<small>All three of you see these</small></h2><div class="sheets">${sh.map(i => sheet(i, true)).join('')}</div></section>`);
+  if (st?.table?.kind === 'strips') return drawStrips(st.table);
   if (!st?.dial) return put('table', '');
   const num = seat === 'B', mine = num ? [] : GAME.wishes[seat];
   put('table', `<section class="tabletop"><h2>The dial, on the table<small>Everyone sees it</small></h2><p>${num ? 'You see the numbers. The other two do not. They can lay the words, you cannot. Guide them.' : 'Lay your four words: choose one, then choose a place. Your colleague lays the other four. Only the bell room sees the numbers.'}</p><div class="dialbox"><div class="dial">
   ${Array.from({ length: 8 }, (_, k) => { const p = k + 1, a = k * Math.PI / 4, w = WISH.find(x => where(x) === p), own = w && !num && owns(seat, w); return `<button id="p${p}" data-a="place" data-p="${p}" class="slot ${w ? 'seat-' + (owns('F', w) ? 'F' : 'T') : ''}" style="left:${(50 + 39 * Math.sin(a)).toFixed(1)}%;top:${(50 - 39 * Math.cos(a)).toFixed(1)}%" ${num || (w && !own && !ui.pick) ? 'disabled' : ''} aria-label="Place${num ? ' ' + p : ''}: ${w || 'empty'}">${num ? `<i>${p}</i>` : ''}${w || (num ? '' : '·')}</button>` }).join('')}<span class="hub">clockwise ↻</span></div>
   ${num ? '' : `<div class="chips">${mine.map(w => `<button id="w${w.replace(' ', '')}" data-a="pick" data-w="${w}" aria-pressed="${ui.pick === w}">${w}${where(w) ? '<small>laid</small>' : ''}</button>`).join('')}<button class="btn" id="spin" data-a="spin">Turn the whole plate one place ↻</button></div>`}</div></section>`);
+}
+
+function drawStrips(t) {
+  const at = i => +(S.live['pc_' + i] || 0), tray = t.pieces.map((p, i) => i).filter(i => !at(i));
+  const slot = k => { const i = t.pieces.findIndex((p, j) => at(j) === k); return `<button class="slot2 ${i < 0 ? 'empty' : ''}" id="sl${k}" data-a="slot" data-k="${k}" aria-label="Place ${k}${i < 0 ? ', empty' : ', filled'}">${i < 0 ? `<i>${k}</i>` : ART.piece(t, i)}</button>` };
+  put('table', `<section class="tabletop"><h2>The sack from the waste baskets<small>All three of you see this</small></h2><p>${esc(t.note)}</p>
+  <div class="slots">${Array.from({ length: t.slots }, (_, k) => slot(k + 1)).join('')}</div>
+  <h3>Still in the sack</h3><div class="slots tray">${tray.length ? tray.map(i => `<button class="slot2" id="pc${i}" data-a="piece" data-i="${i}" aria-pressed="${ui.piece === i}">${ART.piece(t, i)}</button>`).join('') : '<p>Nothing left in it.</p>'}</div></section>`);
 }
 
 /* ---------- verdict ---------- */
@@ -210,8 +219,9 @@ function drawLocks2(end) { if (!(end && R.verdict)) drawLocks() }
 function story(end) {
   const seen = store.get(seenKey()); if (seen === null || $('#card').open || +seen >= R.stage) return;
   const n = R.stage, done = () => { store.set(seenKey(), String(n)); update() };
-  if (!C.verdict) return card('The safe opens', X.after.map(esc), 'Back to the start', () => { done(); location.href = location.pathname });
+  if (end && !C.verdict) return card('The safe opens', X.after.map(esc), 'Back to the start', () => { done(); location.href = location.pathname });
   const s = X.stages[end ? (X.stages.end ? 'end' : 's5') : C.stages[n].id], fresh = end ? [] : (C.stages[n].items[seat] || []).filter(i => !i.after).map(i => i.name);
+  if (!s) return done();
   scrollTo(0, 0); card(s.title, s.text.map(esc).concat(fresh.length ? [`<b>New on your desk:</b> ${fresh.join(', ')}.`] : []), 'Go on', done);
 }
 const turnPlate = () => { const p = $('#plate'), k = $('#sketch'); if (p) p.style.transform = `rotate(${(ui.turn || 0) * 90}deg)`; if (k) k.style.transform = `rotate(${(ui.sketch || 0) * 90}deg)` };
@@ -230,6 +240,9 @@ const ACT = {
   hint: d => { if (ui.confirm !== d.l) { ui.confirm = d.l; return update() } ui.confirm = null; send({ t: 'hint', l: d.l, n: (R.hints[d.l] || 0) + 1, s: seat }) },
   unnote: d => send({ t: 'unnote', i: +d.i }), turn: () => { ui.turn = (ui.turn || 0) + 1; turnPlate() }, quarter: () => { ui.sketch = (ui.sketch || 0) + 1; turnPlate() }, ring: d => ringBells(+d.v),
   pick: d => { ui.pick = ui.pick === d.w ? null : d.w; update() },
+  piece: d => { ui.piece = ui.piece === +d.i ? null : +d.i; update() },
+  slot: d => { const t = C.stages[R.stage].table, k = +d.k, held = t.pieces.findIndex((p, j) => +(S.live['pc_' + j] || 0) === k);
+    if (ui.piece == null) { if (held >= 0) S.set('pc_' + held, 0); return } if (held >= 0) S.set('pc_' + held, 0); const i = ui.piece; ui.piece = null; S.set('pc_' + i, k) },
   show: d => { const l = shown(), i = l.indexOf(d.id); i < 0 ? l.push(d.id) : l.splice(i, 1); S.set('show', l.join(',')) },
   place: d => { const p = +d.p, w = WISH.find(x => where(x) === p), key = x => 'w_' + x.replace(' ', '');
     if (!ui.pick) { if (w && owns(seat, w)) S.set(key(w), 0); return } if (w && !owns(seat, w)) return toast('Your colleague’s word lies there. Ask them to move it.');

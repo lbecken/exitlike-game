@@ -29,8 +29,32 @@ export default {
         'At twenty past two, wire 3 is drawn across number 6. Now ask the front desk which room wire 3 belongs to.'],
       solution: 'At 2:20 the strip shows wire 3 at number 6. The new plate makes 6 the Doctor, and the electrician’s card makes wire 3 room 207.',
       fact: 'Room 214 was turned to Champagne at one o’clock and to Police at two. At twenty past two room 207 asked for a doctor, and wire 11, which is on no card, was pressed at two minutes past one.' }
+,
+    reward: { ok: '350',
+      near: { 614: 'That is the sum he took away with him.', 400: 'That is the end of the sum he took away.', 354: 'One word out. Read the last word of the message again.', 61: 'Three figures, in francs.' },
+      hints: ['You need both forms of the telegram — the first at the telegraph office, the second in the bell room — and both volumes of the commercial code. The office has A to L; volume II is lying at the front desk.',
+        'Eleven words of five letters is fifty-five letters, and you have fifty-four. Read from the beginning until the words stop making sense, then read from the end backwards.',
+        'From the front: ABLOC BARIM RAMIS. From the end: KUDEM VOMID IRMUS WANIR GANOL TIRAB ETRAB. That leaves DOMA stranded in the middle, with one letter blown off it.'],
+      solution: 'The two forms joined make 54 letters, one short of eleven words. Read from both ends and DOMA is left in the middle: the lost letter is the R of DOMAR. The last word is KUDEM, three hundred and fifty francs.',
+      fact: 'The bank: the man who went off on the night of 11 November with 61,400 francs has not been found. They offer 350 francs and ask that nothing be said to the guests.' },
+    draft: { ok: '509',
+      near: { 519: 'The three figures must add up to fourteen.', 549: 'The three figures must add up to fourteen.', 500: 'The last figure is not burnt. Read it off the strip.', 214: 'That is the room he died in.' },
+      hints: ['The sack is on the table for all three of you. The front desk knows which paper belongs to a bedroom and which to the writing room, and the telegraph office has what Brenner actually dictated.',
+        'Six strips of the cream paper are there, and two of the eight are burnt away. Put them in order by the hand and by the watermark, and leave the two gaps where they fall.',
+        'The last line reads “Our file 5 _ 9”, with the middle figure burnt. The office kept the check for that group of figures: they add up to fourteen.'],
+      solution: 'The six cream strips rebuild Brenner’s torn draft; the blue ones are a laundry list from 210. The file reads 5, then a burnt figure, then 9, and the office’s check says the three figures add up to fourteen. The middle figure is 0: file 509.',
+      fact: 'Brenner’s torn draft: the man the bank lost is in this house, he was sure of him, and he would send the room number as soon as he had seen the man’s hand on the register. The bank’s file is 509.' },
+    address: { ok: '203',
+      near: { 210: 'Those telegrams went to WEISS INNSBRUCK.', 214: 'That is the dead man’s own room.', 218: 'That room sent one telegram, on the 12th, and not to Basel.', 207: 'That room has sent nothing at all.' },
+      hints: ['The office register is in the valley, the charges ledger is at the front desk, and the errand book is in the bell room.',
+        'The office never writes a name, only the registered address. Find every telegram that went to BRENNO BASEL.',
+        'Three went to BRENNO BASEL: number 137 on the 13th, 144 at 11:08 on the 14th, and 145 at 11:23. The ledger says which room paid for each.'],
+      solution: 'Telegrams 137, 144 and 145 all went to BRENNO BASEL. Number 144 is Brenner’s own, dictated at 11:08. The ledger charges 137 and 145 to room 203.',
+      fact: 'Besides the dead man, only room 203 wires the bank’s address in Basel, and sent one a quarter of an hour after he did.' }
   },
-  stages: {},
+  stages: {
+    a2: { title: 'The four drawers are open', text: ['“So he was dead before midnight, and my night porter was asleep,” says Madame Carrel. “And somebody was in that room twice while he lay there.”', 'In the four drawers: a sack of torn paper from the waste baskets, two volumes of a commercial code, and the telegrams of the whole week. The line to the valley is yours until dawn.'] }
+  },
   after: ['That is as far as the case is built. Act 2 and act 3 are still on the drawing board.',
     'What you have so far: the night porter stopped walking at half past twelve, nobody can place Brenner after eight minutes past eleven, and two rooms turned their dials in the small hours.']
 };

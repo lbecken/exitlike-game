@@ -113,6 +113,41 @@ console.log('');
   need('front desk (the card of wires)', uniq(mi('strip').data.marks.map(m => m.w)));
   test('  one wire on the strip is on no card', mi('strip').data.marks.some(m => !wires[m.w]), 'wire ' + mi('strip').data.marks.find(m => !wires[m.w]).w);
 }
+{ // act 2: the bank's answer, in two forms with a letter blown off
+  const book = Object.fromEntries([...mi('voli').data.rows, ...mi('volii').data.rows]), words = Object.keys(book);
+  const got = mi('form1').data.text + mi('form2').data.text.split(' —')[0], want = 11;
+  const ok5 = t => t.length === want * 5 && [...Array(want)].every((_, i) => words.includes(t.slice(i * 5, i * 5 + 5)));
+  const fixes = [];
+  for (let j = 0; j <= got.length; j++) for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') { const t = got.slice(0, j) + c + got.slice(j); if (ok5(t)) fixes.push(t) }
+  test('act 2: the two forms are one letter short of eleven words', got.length === want * 5 - 1, got.length + ' letters');
+  only('fifth drawer: only one letter puts it right', uniq(fixes).map(f => (book[f.slice(-5)].match(/three hundred and fifty/) ? '350' : f.slice(-5))), A.reward);
+  const half = v => { const w2 = v.map(r => r[0]); return uniq(fixes).length && [...Array(want)].map((_, i) => fixes[0].slice(i * 5, i * 5 + 5)).filter(x => !w2.includes(x)).length };
+  need('front desk (volume II of the code)', [half(mi('voli').data.rows), 0]); need('telegraph (volume I of the code)', [half(mi('volii').data.rows), 0]);
+  need('bell room (the second form)', [mi('form1').data.text.length, got.length]);
+  test('  the reward is the last word of the message', book[fixes[0].slice(-5)].includes('three hundred and fifty'), book[fixes[0].slice(-5)]);
+}
+{ // act 2: the torn draft
+  const t = M.stages[1].table, A1 = t.notes[0], cols = A1.w / 80, burnt = t.gone.map(k => k - 1);
+  const digits = A1.lines.filter(l => /^[0-9]$/.test(l[2])), col = l => Math.floor(l[0] / 80);
+  test('act 2: the file number is three figures', digits.length === 3, digits.map(d => d[2]).join(''));
+  test('  the middle figure is on a burnt strip', burnt.includes(col(digits[1])) && !burnt.includes(col(digits[0])) && !burnt.includes(col(digits[2])), digits.map(d => col(d[0] ? d : d) + ':' + d[2]).join(' '));
+  const sum = +mi('dictated').data.html.match(/add up to <b>(\w+)<\/b>/)[1].replace('fourteen', 14);
+  const mid = sum - (+digits[0][2]) - (+digits[2][2]);
+  only('sixth drawer', ['' + digits[0][2] + mid + digits[2][2]], A.draft);
+  test('  every strip of the real note is in the sack but the burnt two', t.pieces.filter(p => p[0] === 'a').length === cols - burnt.length, t.pieces.filter(p => p[0] === 'a').length + ' of ' + cols);
+  test('  the decoy strips are another paper', t.notes[1].paper !== A1.paper && t.pieces.some(p => p[0] === 'b'));
+  need('telegraph (the check on the figures)', [...Array(10)].map((_, i) => '' + digits[0][2] + i + digits[2][2]));
+  need('bell room (the sack)', ['???', '' + digits[0][2] + mid + digits[2][2]]);
+  need('front desk (which paper is a bedroom’s)', [t.pieces.length, t.pieces.filter(p => p[0] === 'a').length]);
+}
+{ // act 2: two telegrams to one address
+  const reg = mi('outgoing').data.rows.filter(r => r[2] === 'BRENNO BASEL').map(r => r[0]);
+  const paid = mi('charges').data.rows.filter(r => reg.includes(r[2])).map(r => r[1]);
+  only('seventh drawer', uniq(paid.filter(r => r !== 214)), A.address);
+  test('  the dead man is one of the senders', paid.includes(214), paid.join(' '));
+  need('telegraph (the register of addresses)', uniq(mi('charges').data.rows.map(r => r[1])));
+  need('front desk (who paid for which)', [reg.length, 1]);
+}
 { // sealed file matches
   const S = JSON.parse(Buffer.from(SEALED, 'base64').toString('utf8'));
   for (const [c, x] of Object.entries(sol)) for (const [id, l] of Object.entries(x.locks)) { let hits = 0; for (let i = 0; i < 1000; i++) if (HASH(id + ':' + String(i).padStart(3, '0')) === S[c].locks[id].ok) hits++; if (hits !== 1 || S[c].locks[id].ok !== HASH(id + ':' + l.ok) || l.hints.length !== 3) test('sealed ' + id, false, hits); }

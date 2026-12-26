@@ -43,6 +43,42 @@ stages.push({
     { id: 'doctor', name: 'What the drum wrote', owner: 'T', ask: 'The fourth drawer. The drum wrote all night with nobody in the bell room. Which room asked for a doctor?' }]
 });
 
+/* ---------------- Act 2: the valley answers ---------------- */
+const CODE1 = [['ABLOC', 'we confirm'], ['BARIM', 'the man you ask after'], ['CEDUX', 'is known to this office'], ['DOMAR', 'he left Basel on the'], ['ETRAB', 'night of the eleventh'], ['FIRUS', 'the police have been told'], ['GANOL', 'carrying'], ['HEVIN', 'a draft on London'], ['IRMUS', 'four hundred francs'], ['JOLAT', 'say nothing to the guests'], ['KUDEM', 'three hundred and fifty francs'], ['LAVIR', 'answer by the first wire']];
+const CODE2 = [['MOREK', 'do nothing yourself'], ['NIBUS', 'wait for the police'], ['OTRAM', 'we have sent a man'], ['PELUX', 'our inspector'], ['QUDIN', 'burn this message'], ['RAMIS', 'is not yet found'], ['SEVOK', 'we can say no more'], ['TIRAB', 'of November'], ['URSEL', 'answer paid'], ['VOMID', 'we offer a reward of'], ['WANIR', 'sixty-one thousand'], ['XELUP', 'we much regret']];
+const NOTE = { w: 640, h: 300, paper: '#f6efd8', lines: [[20, 46, 'To the Directors, Kantonalbank, Basel.', 21], [20, 92, 'The man we lost is in this house. I am', 21], [20, 130, 'sure of him. I will send you his room', 21], [20, 168, 'tomorrow, when I have seen his hand', 21], [20, 206, 'on the register. Send the police up', 21], [20, 244, 'when the line opens.', 21], [250, 244, 'Our file', 21], [352, 244, '5', 23], [430, 244, '0', 23], [500, 244, '9', 23], [540, 282, 'A. Brenner', 20]] };
+const NOTE2 = { w: 320, h: 300, paper: '#dfe6ee', lines: [[16, 46, 'Laundry, room 210', 20], [16, 92, '4 collars, 2 shirts', 20], [16, 130, '1 nightshirt, 3 pairs', 20], [16, 168, 'of socks. Wanted by', 20], [16, 206, 'Thursday morning.', 20], [16, 244, 'E. Halm', 20]] };
+
+const F2 = [
+  { id: 'd5', name: 'Your drawer: a word that is two words', kind: 'lock', lock: 'reward' },
+  { id: 'volii', name: 'Commercial code, volume II: M to Z', kind: 'code5', data: { note: 'A sample volume, left at the desk by Mlle Vaury with her card. The bank in Basel uses this code.', rows: CODE2 } },
+  { id: 'charges', name: 'Telegrams charged to the rooms', kind: 'table', data: { head: ['Date', 'Room', 'Office no.', 'Francs'], note: 'The hotel pays the office and puts it on the guest’s bill.', rows: [['9 Jan', 203, 118, '2.40'], ['10 Jan', 210, 121, '1.80'], ['11 Jan', 203, 126, '2.40'], ['12 Jan', 210, 130, '1.80'], ['12 Jan', 218, 131, '0.90'], ['13 Jan', 203, 137, '2.40'], ['13 Jan', 210, 138, '1.80'], ['14 Jan', 210, 142, '1.80'], ['14 Jan', 214, 144, '3.60'], ['14 Jan', 203, 145, '2.40']] } },
+  { id: 'paper', name: 'What paper the house uses', kind: 'table', data: { head: ['Where', 'Paper'], note: 'From the housekeeper’s order book.', rows: [['The bedrooms, first and second floor', 'cream laid, the hotel’s watermark'], ['The writing room, for guests', 'blue wove, no watermark'], ['The desk and the offices', 'grey foolscap'], ['The kitchen and the linen room', 'buff, ruled']] } }];
+
+const B2 = [
+  { id: 'd6', name: 'Your drawer: what was torn up', kind: 'lock', lock: 'draft' },
+  { id: 'form2', name: 'Telegram from Basel, second form', kind: 'wire', data: { head: 'For Mr A. Brenner, 214. Received 15 January, 6:12 am. Form 2 of 2', text: 'ANOLWANIRIRMUSVOMIDKUDEM — eleven words in all, both forms together. Wind on the line.' } },
+  { id: 'errand', name: 'The errand book', kind: 'table', data: { head: ['Date', 'Errand'], note: 'What the lift boy carried down to the station, and what came up.', rows: [['12 Jan', 'One telegram for the office, from 203. One from 210.'], ['13 Jan', 'One from 203, one from 210.'], ['14 Jan, morning', 'One from 210.'], ['14 Jan, evening', 'Nothing. The line down to the station was dictated by telephone after the avalanche.'], ['15 Jan, morning', 'Lotte emptied all the baskets into the sack in the bell room before the body was found. The police have had the room since.']] } }];
+
+const T2 = [
+  { id: 'd7', name: 'Your drawer: one address in Basel', kind: 'lock', lock: 'address' },
+  { id: 'voli', name: 'Commercial code, volume I: A to L', kind: 'code5', data: { note: 'The office’s own copy. Every word is five letters, and the words are chosen so that a damaged word can be put right.', rows: CODE1 } },
+  { id: 'form1', name: 'Telegram from Basel, first form', kind: 'wire', data: { head: 'For Mr A. Brenner, 214. Received 15 January, 6:12 am. Form 1 of 2', text: 'ABLOCBARIMRAMISDOMAETRABTIRABG' } },
+  { id: 'dictated', name: 'What Brenner dictated at 11:02', kind: 'paper', data: { html: '<h4>Office copy, 14 January, 11:02 to 11:08 pm</h4><p>Dictated by telephone from the hotel, to the Kantonalbank, Basel, in the commercial code. Twelve code words, then one group of three figures.</p><p><b>Figure group:</b> taken down twice and agreed. <i>The office does not keep the figures themselves, only the check: the three figures add up to <b>fourteen</b>.</i></p><p>The gentleman said he would send “the room” in the morning. He rang off in a hurry.</p>' } },
+  { id: 'outgoing', name: 'Office register: what went down the wire', kind: 'table', data: { head: ['No.', 'Date and time', 'To', 'Words'], note: 'The office writes the registered code address, never the name. BRENNO BASEL is the Kantonalbank’s own address.', rows: [[137, '13 Jan, 4:10 pm', 'BRENNO BASEL', 12], [138, '13 Jan, 4:40 pm', 'WEISS INNSBRUCK', 9], [142, '14 Jan, 9:30 am', 'WEISS INNSBRUCK', 9], [144, '14 Jan, 11:08 pm', 'BRENNO BASEL', '12 and three figures'], [145, '14 Jan, 11:23 pm', 'BRENNO BASEL', 14]] } }];
+
+stages.push({
+  id: 'a2', name: 'Act 2: the valley answers', boxNote: 'Three more drawers, one each. The sack of torn paper from the baskets is on the table, where all three of you can see it.',
+  table: { kind: 'strips', slots: 8, gone: [3, 6],
+    note: 'Lotte emptied the waste baskets into one sack. The strips of two torn papers are in it, and two strips of the first are burnt away. Put the pieces where they belong: choose a piece, then choose a place.',
+    notes: [NOTE, NOTE2], pieces: [['a', 0, 7], ['a', 1, 0], ['b', 0, 5], ['a', 3, 2], ['b', 2, 9], ['a', 6, 1], ['b', 1, 6], ['a', 4, 8], ['a', 7, 3], ['b', 3, 4]] },
+  items: { F: F2, B: B2, T: T2 },
+  locks: [
+    { id: 'reward', name: 'A word that is two words', owner: 'F', ask: 'The fifth drawer. The bank’s answer came in on two forms, and the wind took a letter out of it. How many francs does the bank offer?' },
+    { id: 'draft', name: 'What was torn up', owner: 'B', ask: 'The sixth drawer. Brenner tore up a draft and threw it away. Three figures: the bank’s file on the man he had found.' },
+    { id: 'address', name: 'One address in Basel', owner: 'T', ask: 'The seventh drawer. Two people in this house sent telegrams to the same address in Basel. One of them is the dead man. Which room is the other?' }]
+});
+
 GAME.cases.main = {
   title: 'The Dead Man Rang Twice', time: 'two to three hours, in three acts', blurb: 'The real case: three acts, twelve locks and an accusation with two questions.',
   intro: ['Grand Hotel Altenfels, Sunday 15 January 1911, ten at night.',
