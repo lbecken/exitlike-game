@@ -14,16 +14,41 @@ const field = (list, cls) => `<svg class="plate ${cls}" viewBox="0 0 600 400" ro
   ${list.map(([n, x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n % 3 ? 4.5 : 6}" fill="#f2f7ff"/><text x="${(x + 11).toFixed(1)}" y="${(y + 5).toFixed(1)}" font-size="15" fill="#9fc4d8">${n}</text>`).join('')}</svg>`;
 
 ART.add({
-  /* the wireless tape: Greenwich coming in above, Mr Dunne's own stroke going out below */
+  /* a tape with three pens: a beat coming in, the camp clock's own minute, and a hand on a key */
   tape: d => {
-    const W = 520, L = 56, w = W - L - 14, x = t => L + (t - d.from) / (d.to - d.from) * w;
+    const W = 560, L = 112, w = W - L - 14, x = t => L + (t - d.from) / (d.to - d.from) * w, lanes = d.lanes || ['in', 'the clock', 'out'];
+    const yb = 56, yt = 96, yo = 136;
     let s = '';
-    for (let t = d.from; t <= d.to; t += 10) s += `<path d="M${x(t).toFixed(1)} 34V${t % 60 ? 40 : 128}" stroke="#ded7bd" stroke-width="${t % 60 ? .8 : 1.6}"/>`;
-    d.inmarks.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} 44V74" stroke="#1d3b47" stroke-width="4" stroke-linecap="round"/>` + (lab ? T(Math.min(Math.max(x(t), L + 10), 520 - 24), 30, lab, t === d.to ? 'end' : t === d.from ? 'start' : 'middle', 12, 700) : '') });
-    d.out.forEach(t => { s += `<path d="M${x(t).toFixed(1)} 96V126" stroke="#a3200f" stroke-width="3" stroke-linecap="round"/>` });
-    return `<p>${d.note || ''}</p><svg class="tape" viewBox="0 0 ${W} 170" role="img" aria-label="A paper tape. Above, the Greenwich signal: a stroke at every minute from the start of the signal to its end. Below, ten shorter strokes in another hand. Written across it: ${d.stamp}"><rect x="0" y="12" width="${W}" height="134" fill="#fbfaf3" stroke="#c9c2a8"/>${s}
-      ${T(L - 8, 62, 'Greenwich', 'end', 11, 700)}${T(L - 8, 74, 'coming in', 'end', 11, 700)}${T(L - 8, 112, 'Mr Dunne', 'end', 11, 700)}${T(L - 8, 124, 'going out', 'end', 11, 700)}
-      <text x="${W - 14}" y="160" text-anchor="end" font-size="14" class="hand">${d.stamp}</text></svg>`;
+    for (let t = Math.ceil(d.from / d.rule) * d.rule; t <= d.to; t += d.rule) s += `<path d="M${x(t).toFixed(1)} 34V162" stroke="#e4ddc4" stroke-width="${t % (d.rule * 6) ? .7 : 1.5}"/>`;
+    d.beats.forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} ${yb - 16}V${yb + 8}" stroke="#1d3b47" stroke-width="4" stroke-linecap="round"/>` + (lab ? T(Math.min(Math.max(x(t), L + 4), W - 40), 28, lab, t === d.to ? 'end' : 'start', 12, 700) : '') });
+    (d.ticks || []).forEach(([t, lab]) => { s += `<path d="M${x(t).toFixed(1)} ${yt - 14}V${yt + 10}" stroke="#2b6070" stroke-width="3" stroke-linecap="round"/>` + T(x(t), yt + 26, lab, 'middle', 11, 700) });
+    (d.out || []).forEach(t => { s += `<path d="M${x(t).toFixed(1)} ${yo - 12}V${yo + 12}" stroke="#a3200f" stroke-width="3" stroke-linecap="round"/>` });
+    lanes.forEach((lab, i) => lab && (s += T(L - 8, [yb, yt, yo][i] + 4, lab, 'end', 11, 700)));
+    const lab = `${d.beats.length} beats of the signal${d.ticks && d.ticks.length ? `, the camp clock's own minutes written beside it (${d.ticks.map(t => t[1]).join(', ')})` : ''}${d.out && d.out.length ? `, and ${d.out.length} strokes of a hand on a key` : ''}`;
+    return `<p>${d.note || ''}</p><div class="scroll"><svg class="tape" viewBox="0 0 ${W} 178" role="img" aria-label="A paper tape ruled in ${d.rule}-second divisions: ${lab}."><rect x="0" y="12" width="${W}" height="154" fill="#fbfaf3" stroke="#c9c2a8"/>${s}</svg></div>`;
+  },
+
+  /* three strips on one plate, and the crank marks between them */
+  spectro: d => {
+    const W = 520, L = 40, w = W - L - 14, span = d.strips.at(-1)[1], x = t => L + t / span * w;
+    let s = '';
+    for (let t = 0; t <= span; t += 10) s += `<path d="M${x(t).toFixed(1)} 26V150" stroke="#243" stroke-width="${t % 60 ? .4 : .9}" opacity=".5"/>`;
+    d.strips.forEach(([a2, b2], i) => { s += `<rect x="${x(a2).toFixed(1)}" y="${34 + i * 34}" width="${(x(b2) - x(a2)).toFixed(1)}" height="28" fill="#f2f7ff" opacity=".9"/>` + T(x(a2) + 6, 53 + i * 34, 'strip ' + (i + 1), 'start', 13, 700).replace('<text', '<text fill="#0a1016"') });
+    d.cranks.forEach(t => { s += `<path d="M${x(t).toFixed(1)} 150v16" stroke="#e5842e" stroke-width="3"/>` + T(x(t), 180, 'crank', 'middle', 12, 700).replace('<text', '<text fill="#e5842e"') });
+    for (let t = 0; t <= span; t += 60) s += T(x(t), 20, t + ' s', 'middle', 11, 700).replace('<text', '<text fill="#9fc4d8"');
+    return `<p>${d.note}</p><svg class="plate" viewBox="0 0 ${W} 196" role="img" aria-label="A spectrogram: three strips of exposure, from ${d.strips.map(([a2, b2]) => a2 + ' to ' + b2 + ' seconds').join(', ')}, with crank marks at ${d.cranks.join(' and ')} seconds."><rect width="${W}" height="196" fill="#0a1016"/>${s}</svg>`;
+  },
+
+  /* one plate, and the star trails are as long as the shutter was open */
+  vplate: d => {
+    const W = 520, H = 300, x = t => 30 + t / d.total * (W - 60);
+    let s = '';
+    [[90, 70], [210, 120], [330, 60], [150, 210], [400, 180], [60, 250], [460, 240]].forEach(([sx, sy], i) => {
+      d.open.forEach(([a2, b2]) => { const x1 = sx + a2 * 0.12, x2 = sx + b2 * 0.12;
+        s += `<path d="M${x1.toFixed(1)} ${sy}H${x2.toFixed(1)}" stroke="#eef4ff" stroke-width="${i % 3 ? 2.4 : 3.4}" stroke-linecap="round"/>` });
+    });
+    s += `<circle cx="250" cy="150" r="52" fill="#eaf7fb" opacity=".20"/><circle cx="250" cy="150" r="38" fill="#f6fcff"/><circle cx="250" cy="150" r="30" fill="#0a1016"/>`;
+    return `<p>${d.note}</p><svg class="plate" viewBox="0 0 ${W} ${H}" role="img" aria-label="One photographic plate: the corona, and seven stars each drawn as two trails, a long one and a short one, the long one about four times the short."><rect width="${W}" height="${H}" fill="#0a1016"/>${s}</svg>`;
   },
 
   /* the photometer drum: the pen rides on the light */
