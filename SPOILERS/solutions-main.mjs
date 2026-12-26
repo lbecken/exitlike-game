@@ -83,8 +83,8 @@ export default {
   },
   verdict: {
     answers: [
-      { who: 'pelham', proofs: ['chits'], right: 'You named Hugh Pelham, and you were right.', wrong: 'You named the wrong person. Aloys Brenner was killed by Hugh Pelham, in 218.' },
-      { who: 'barantsova', proofs: ['cert', 'house'], right: 'And the hand at two o’clock was the Countess’s, as you said.', wrong: 'And it was Countess Barantsova who turned the dial to Police at two o’clock.' }],
+      { who: 'pelham', proofs: ['chits', 'cards3'], right: 'You named Hugh Pelham, and you were right.', wrong: 'You named the wrong person. Aloys Brenner was killed by Hugh Pelham, in 218.' },
+      { who: 'barantsova', proofs: ['cert', 'house', 'inventory'], right: 'And the hand at two o’clock was the Countess’s, as you said.', wrong: 'And it was Countess Barantsova who turned the dial to Police at two o’clock.' }],
     story: ['Brenner died between eight minutes past eleven and half past, with his telephone call hardly cold. At that moment every other person in the house is held somewhere by a paper nobody wrote on purpose: a chit, a stamped disc, a dumbwaiter, an operator’s register. Pelham has nothing but his own dial, and 218 is nine steps from 214.',
       'He took the key of the empty 216 from the board while Rieder was on his eleven o’clock round, and came through the linen cupboard. At one o’clock he went back the same way and turned the hand to Champagne, so that the death should look later than it was; in the dark he put his shoulder against the maids’ push at two minutes past. Those ten minutes are the hole in his evening. The waiter wrote brandy for three at half past twelve, brandy for two at one o’clock, and three again at a quarter past.',
       'He is the cashier the Kantonalbank lost on the night of 11 November. Brenner knew his face and meant to be sure of his hand before he sent the room number: the card of 218 is the only one in the rack with a bar struck through its seven, exactly as the bank described.',
