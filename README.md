@@ -52,7 +52,8 @@ This key only names your project and is meant to be public. The rules do the pro
 1. Start your call. Use laptops or tablets, with sound.
 2. One of you opens the game, chooses **Open an online room**, and sends the link to the other two.
 3. Everyone picks a desk. If someone drops out, they open the same link and take the same desk again. Nothing is lost.
-4. Try the practice room first.
+4. Try the practice room first, then the prologue. Keep the real case for another evening.
+5. The full case is long. You can stop at the end of an act and come back another day: keep the link, open it again, and take the same desks. Everything you have opened is still open.
 
 At the end, **Copy the report** gives you the times, tries, hints and answers. That is what we need to tune the real case.
 
