@@ -2,9 +2,15 @@
 
 A cooperative online mystery for three people in three places, talking on a call. Each player sits at a different desk in a snowbound grand hotel and sees different papers.
 
-This repository now holds the **prologue**, *The Altenfels Star* (about 30 to 45 minutes), and a **practice room** to test the connection. The full case comes later.
+This repository holds three things to play:
 
-The plan for the full case is in [`docs/case-plan.html`](docs/case-plan.html). It gives nothing away.
+| | What it is | How long |
+|---|---|---|
+| **The Dead Man Rang Twice** | The full case: three acts, eleven locks, an accusation with two questions | two to three hours, and it saves between acts |
+| **The Altenfels Star** | The prologue, three weeks earlier in the same hotel. Play this first; it teaches the instruments and spoils nothing | 30 to 45 minutes |
+| **Practice room** | One easy puzzle, to test that the three of you are really connected | 5 minutes |
+
+[`docs/case-plan.html`](docs/case-plan.html) describes the full case without giving anything away.
 
 **Do not open `SPOILERS/` if you want to play.** It holds all solutions, and now the whole plot of the main case as well.
 
@@ -55,7 +61,8 @@ At the end, **Copy the report** gives you the times, tries, hints and answers. T
 | Path | What it is |
 |---|---|
 | `index.html`, `game/` | The game. Plain files, no build step. |
-| `game/content.js` | All papers, without answers |
+| `game/content.js` | The practice room and the prologue: all papers, no answers |
+| `game/main-case.js` | The main case: all papers, no answers |
 | `game/sync.js` | Live connection: local or Firebase |
 | `database.rules.json` | Security rules for the database |
 | `docs/` | The proposal and the research |
@@ -67,6 +74,10 @@ node SPOILERS/check.mjs
 
 ```bash
 node SPOILERS/play.mjs local
+```
+
+```bash
+node SPOILERS/play-main.mjs local
 ```
 
 The game uses the Firebase JavaScript SDK 13.5.1 (Apache License 2.0), stored in `game/vendor/`.
