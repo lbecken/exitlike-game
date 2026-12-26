@@ -95,94 +95,73 @@ the police able to come up at dawn. They were not on duty on the night of the mu
 
 ---
 
-## 4. The twelve locks
+## 4. The eleven locks, as built
 
-Three-digit codes, as in the prologue. Each lock yields one line for the case file. Every answer
-must be proved unique and three-desk-dependent by `check.mjs` before it ships.
+Three-digit codes. Four locks live at once in act 1, three in act 2, four in act 3. Each lock adds
+its line to the case file. `check.mjs` proves every answer unique and every desk necessary.
 
-### Act 1 — The night of the fourteenth
+### Act 1 — the night of the fourteenth
 
-1. **The last car down.** *(easy opener, difficulty 2.)* F: guest list and the arrivals of the 14th.
-   B: the house clocks and the bell board cleared at eight. T: the valley station's departure
-   register and the avalanche telegram. → Who was in the house that night, and from when.
-   *Answer: the time the last car reached the top.*
-2. **The round book and the disc.** *(2–3)* The prologue's instruments, reversed: now the written
-   book claims a station the disc never stamped. The tag on the clock says it was put right on 2
-   January, so this time no correction is needed; players who subtract six minutes out of habit get
-   a near-miss message. *Answer: the minute of the gap.*
-3. **Supper, and who ate it.** *(3)* F: waiter's chits. B: dumbwaiter record. T: telephone register.
-   Reconcile three records into one table of the hour before midnight. *Answer: the room of the only
-   guest nobody can place.*
-4. **Two calls after midnight.** *(3)* The self-writing strip from the bell room, read against the
-   dial's eight wishes (known from the prologue, but the word plate has been renewed and the order
-   has changed). *Answer: the two hand positions.*
+| id | ask | answer | needs |
+|---|---|---|---|
+| `count` (shared) | How many slept in the house | **013** | guest list (F) + rota (B) + station register (T) |
+| `rounds` (F) | How many station keys in the book were never turned | **016** | round book (F) + disc (B) + standing order and signs (T) |
+| `quarter` (B) | Which room nobody can place at 11:20 | **214** | chits and the waiter (F) + strip, disc, dumbwaiter (B) + telephone register (T) |
+| `doctor` (T) | Which room asked for a doctor | **207** | wire card (F) + strip (B) + new word plate (T) |
 
-Act 1 ends with the case file holding: death before midnight; two calls from 214 after it.
+### Act 2 — the valley answers
 
-### Act 2 — The valley answers
+| id | ask | answer | needs |
+|---|---|---|---|
+| `reward` (F) | What the bank offers | **350** | code vol. II (F) + second form (B) + first form and vol. I (T) |
+| `draft` (B) | The bank's file on the man he found | **509** | stationery list (F) + the sack of strips (B) + the check on the figure group (T) |
+| `address` (T) | Which other room wires Basel | **203** | charges ledger (F) + errand book (B) + office register (T) |
 
-5. **A word that is two words.** *(3)* The bank's reply arrives as joined ten-letter code words, two
-   five-letter words charged as one. T has the code book, F the tariff and the ledger, B the time the
-   message was taken. *Answer: a sum in francs.*
-6. **The letter he writes every day.** *(3–4)* Seven copies of the professor's daily letter. They are
-   identical but for one word each. In date order the different words make a sentence. The dates come
-   from the post book (F), the copies from the writing-room blotter (B) and the registered-post
-   receipts (T). *Answer: a number in the sentence.*
-7. **What was torn up.** *(4)* Strips of a telegram from the waste basket, to be dragged back
-   together on screen. Two strips are missing and must be inferred from the code book. *Answer: a
-   room number.*
-8. **New boots.** *(3)* The bank's description of the missing cashier (T), the boot-cleaning list
-   (B), the valley shop's delivery note and the registration cards (F). *Answer: the room of a guest
-   who is not what the ledger says.* Note: this identifies **Vaury** as the bank's agent, not
-   Pelham. Pelham is identified in act 3 by his handwriting.
+The bank's reply is eleven five-letter code words, sent on two forms, with one letter lost. Read from
+both ends and `DOMA` is stranded in the middle: the missing R of DOMAR. The torn draft is six cream
+strips among four blue decoys, with two strips burnt; the middle figure of the file number is on a
+burnt strip and comes from the office's check sum (the three figures add to fourteen).
 
-Act 2 ends with: Brenner was hunting an absconded cashier; two guests are not who the ledger says.
+### Act 3 — behind the locked door
 
-### Act 3 — Behind the locked door
+| id | ask | answer | needs |
+|---|---|---|---|
+| `key` (F) | Which key is not where it should be | **216** | key board (F) + Lotte's round (B) + what went down the mountain (T) |
+| `cupboard` (B) | When the wire that is on no card was pressed | **102** | wire card (F) + strip and chart (B) + maker's certificate (T) |
+| `hands` (T) | How many people went into 214 after midnight | **002** | room inventory (F) + strip (B) + how the drum writes (T) |
+| `missing` (shared) | What was owing on the leaf cut out | **940** | index of accounts (F) + cash book, with the trap of Pelham's cash payment (B) + the wired total of 1,860 (T) |
 
-9. **The key that left its hook.** *(4)* The rack, the hourly rounds and the one hook whose key is
-   warm. *Answer: the room whose key was borrowed, and in which round.*
-10. **Under the floorboards.** *(4)* The browser's own trick, used once: the bell-wire diagram is
-    dragged over the floor plan until the wires meet their rooms. It shows which pairs of rooms share
-    a wire, a cupboard and a connecting door. *Answer: the pair.*
-11. **The hand on the dial.** *(4)* The strip records which way the hand travelled. At one o'clock it
-    was turned clockwise from rest, at two anticlockwise from Champagne, which is how a person who
-    has never used a teleseme turns it. Two hands, not one. *Answer: the time of the second hand.*
-12. **What is missing from his case.** *(3–4)* The bank's inventory of what an inspector carries (T)
-    against the list of what lies in the room (F) and what the laundry and boot lists prove he had
-    (B). *Answer: the number of the missing file.*
+The shared table carries the torn strips in act 2 and, in act 3, the electrician's chart to be laid
+over the architect's plan — scale 2 of 3, about 3% across and 3% down — which puts wire 11 in the
+linen cupboard between 214 and 216.
 
-### The finale — Two names
+### The finale — two names
 
-The accusation has **two** parts, each sealed privately first, then agreed:
+- **Who killed Brenner?** `pelham`, proved by `chits` (brandy for three at 12:30, for two at 1:00,
+  three again at 1:15).
+- **Who turned the dial to Police at two?** `barantsova`, proved by `cert` (found at 2:25 in her coat
+  and boots) or `house` (her violet pastilles over the floor of 207).
 
-- **Who killed Aloys Brenner?** → Pelham. Proof paper: the smoking-room bill, or the key rack.
-- **Who turned the dial to Police at two o'clock?** → the Countess. Proof paper: the doctor's night
-  notes, or the call book.
-
-Both must be right for five stars. Question two cannot be guessed from character alone, because the
+Five stars: both names right, both proofs right. The second question cannot be guessed, because the
 Countess is cleared of the murder early and looks finished as a suspect.
 
-**The reasoning the finale rewards:** the death window is 23:08 (the telephone call) to 23:30 (the
-medical verdict), not one o'clock. In that window every other person in the house is placed by a
-record that nobody wrote on purpose: a stamped disc, a chit, a dumbwaiter, an operator's register.
-Only Pelham has nothing, and three strands meet on him: the key, the handwriting, the hole in the
-card game.
+**The planned lock that was cut.** Act 2 was to have a fourth lock built on the professor's daily
+letter. Every version of it needed a contrived reason for a man to send the same words every day
+with one word changed, so it went, as the plan allowed. Halm is cleared instead by the waiter, and
+his daily telegrams to Innsbruck are explained in the closing scene.
 
----
-
-## 5. What the engine still needs
+## 5. The engine
 
 | Need | Note |
 |---|---|
-| Acts, with a recap card and a save point | The room already stores everything; add act boundaries and a "where we left off" screen |
-| Two-part accusation | Form, seal, agreement and scoring for a pair of answers |
-| Drag to reorder (torn strips) | New component, pointer and keyboard |
-| Drag to overlay (plan and wires) | New component, the once-only "the page itself is the puzzle" moment |
-| A strip reader | Scrolling paper with time along its length |
-| Show to all | Put one of your papers on the shared table for the other two |
-| 12 locks × 3 hints + solution | Same shape as the prologue |
-| About 40 new drawings | The heaviest part of the work |
+| Acts, with a card at each boundary | done |
+| Two-part accusation | done: seal, agreement and scoring for a pair of answers |
+| Choose-and-place for the torn strips | done, shared through the live table |
+| Lay one drawing over another | done: offset in 1% steps, three scales |
+| The drum's strip and the twelve-hour disc | done, as new kinds of paper |
+| Show to all | done |
+| 11 locks × 3 hints + solution + near misses | done |
+| About 40 papers | done |
 
 ## 6. How it gets checked
 
@@ -196,8 +175,11 @@ card game.
 
 - **Length.** Twelve locks and a finale is 2 to 2.5 hours. The acts save, so it can be played over
   two or three evenings instead.
-- **Act 2 is the weakest.** Code books, letters and telegrams are all reading puzzles. If testing
-  says it drags, lock 6 or 7 is cut and act 2 becomes three locks.
+- **Act 2 is the thinnest.** Code books and telegrams are all reading puzzles. One lock was already
+  cut; if testing says it still drags, `address` is the next to go.
 - **Fun cannot be tested by machine.** Only the three players will show that.
-- **Lock 11 is subtle.** If blind solvers miss the direction of travel, the strip gets a clearer
-  drawing, not a hint.
+- **`hands` is subtle.** It rests on one notch against three, and on nothing ever being carried up.
+  If blind solvers miss it, the strip gets a clearer drawing, not a hint.
+- **`quarter` is the one that cannot be checked by program.** The checker verifies that each of the
+  thirteen is placed by the paper named and that exactly one is not; it cannot prove that a human
+  reads those papers the same way.
