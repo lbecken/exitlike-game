@@ -180,7 +180,7 @@ const full = v => QS().every(q => v?.['who' + q.k] && v?.['proof' + q.k]);
 const form = (id, v) => QS().map(q => `<fieldset><legend>${esc(q.legend)}</legend>${V().suspects.map(s => `<label class="opt"><input type="radio" name="${id + q.k}" id="${id}${q.k}${s.id}" value="${s.id}" ${v['who' + q.k] === s.id ? 'checked' : ''}> ${s.name}</label>`).join('')}</fieldset><label for="${id}p${q.k}">${esc(q.proof)}</label><select id="${id}p${q.k}"><option value="">Choose a paper</option>${Object.entries(V().proofs).map(([k, n]) => `<option value="${k}" ${v['proof' + q.k] === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`).join('');
 const joint = s => { const v = {}; (S.live['j_' + s] || '').split('~').forEach((part, i) => { const q = QS()[i]; if (!q) return; const [who, proof] = part.split('|'); v['who' + q.k] = who || ''; v['proof' + q.k] = proof || '' }); return v };
 const jointText = v => QS().map(q => (v['who' + q.k] || '') + '|' + (v['proof' + q.k] || '')).join('~');
-const names = v => QS().map(q => v['who' + q.k] ? suspect(v['who' + q.k]).name : 'undecided').join(', ');
+const names = v => QS().map(q => v['who' + q.k] ? suspect(v['who' + q.k]).name : 'undecided').join(' and ');
 function accuseHTML() {
   if (R.verdict) return '';
   const voters = solo ? [seat0()] : SEATS, me = solo ? seat0() : seat, sealed = voters.filter(s => R.seals[s]);

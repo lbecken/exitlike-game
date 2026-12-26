@@ -45,7 +45,7 @@ export default {
       solution: 'The six cream strips rebuild Brenner’s torn draft; the blue ones are a laundry list from 210. The file reads 5, then a burnt figure, then 9, and the office’s check says the three figures add up to fourteen. The middle figure is 0: file 509.',
       fact: 'Brenner’s torn draft: the man the bank lost is in this house, he was sure of him, and he would send the room number as soon as he had seen the man’s hand on the register. The bank’s file is 509.' },
     address: { ok: '203',
-      near: { 210: 'That room wires Innsbruck, and once another house in Basel altogether.', 214: 'That is the dead man’s own room.', 218: 'That room sent one telegram, on the 12th, and not to Basel.', 207: 'That one telegram of hers went to another house in Basel, not to the bank.' },
+      near: { 210: 'That room wires Innsbruck, and once another house in Basel altogether.', 214: 'That is the dead man’s own room.', 218: 'That room wired Basel on the morning of the 14th, but to another house altogether.', 207: 'That one telegram of hers went to another house in Basel, not to the bank.' },
       hints: ['The office register is in the valley, the charges ledger is at the front desk, and the errand book is in the bell room.',
         'The office never writes a name, only the registered address of the firm, and four houses in Basel keep one. You know from the first act the very minute at which the dead man dictated his telegram, so you can tell which of the four addresses is the bank’s.',
         'His own is number 144, at 11:08, to BRENNO BASEL. Three more went to that same address: 137, 139 and 145. The ledger says which room paid for each of them.'],
