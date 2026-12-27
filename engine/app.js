@@ -266,10 +266,11 @@ const ACT = {
     const from = where(ui.pick), x = ui.pick; ui.pick = null; if (w && w !== x) S.set(key(w), from); S.set(key(x), p) },
   spin: () => WISH.forEach(w => where(w) && S.set('w_' + w.replace(' ', ''), where(w) % 8 + 1)),
   seal: () => send({ t: 'seal', s: solo ? seat0() : seat, ...ui.mine }), final: () => send({ t: 'verdict', ...(ONE ? ui.mine : joint(solo ? seat0() : seat)), s: seat }),
+  play: (d, b) => { const S2 = globalThis.SOUND; if (!S2) return; b.classList.contains('playing') ? S2.stop() : S2.play(d.s, b) },
   report: () => copy($('#reptext').value, $('#reptext'))
 };
 const turn = (d, by) => S.set(`r_${d.l}_${d.i}`, (+(S.live[`r_${d.l}_${d.i}`] ?? 0) + by) % 10);
-addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b && !b.disabled && S) { if (b.dataset.a !== 'hint') ui.confirm = null; ACT[b.dataset.a]?.(b.dataset) } });
+addEventListener('click', e => { const b = e.target.closest?.('[data-a]'); if (b && !b.disabled && S) { if (b.dataset.a !== 'hint') ui.confirm = null; ACT[b.dataset.a]?.(b.dataset, b) } });
 addEventListener('change', e => { const m = e.target.id?.match(/^(mine|ours)/)?.[1]; if (!m) return; const v = {}; QS().forEach(q => { v['who' + q.k] = $(`input[name=${m + q.k}]:checked`)?.value || ''; v['proof' + q.k] = $(`#${m}p${q.k}`).value }); if (m === 'mine') { ui.mine = v; update() } else S.set('j_' + (solo ? seat0() : seat), jointText(v)) });
 setInterval(() => S && ui.view === 'play' && !R.verdict && update(), 20000);
 

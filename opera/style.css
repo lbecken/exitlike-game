@@ -1,0 +1,18 @@
+/* Murder for Fifty Centimes: the same screen, in red plush and gaslight. */
+:root{--night:#1a0d10;--wall:#2b1317;--line:#5c2a28;--snow:#f6ece2;--ink:#241318;--paper:#fbf6ec;--red:#c23b22;--brass:#e8c572;--soft:#d9b9a4;--E:#9c3b2c}
+.hero{background:#140d12}
+.sheet summary{background:#ecddcf}
+.sheet .ring output{background:#f0e4d8}
+.trace,.plan{display:block;width:100%;max-width:560px;margin:0 auto}
+.trace text,.plan text{fill:var(--ink);font-family:"Alegreya Sans",sans-serif}
+.bill .total{text-align:right;font-weight:700;margin:.3rem 0 .6rem}
+.bill table{margin-bottom:.6rem}
+.marks td:first-child{width:1.6rem}
+.marks td:nth-child(2){white-space:nowrap;width:5.6rem}
+.cyls{display:grid;gap:.7rem}
+.cyl{display:grid;grid-template-columns:96px 1fr;gap:.7rem;align-items:start;padding:.55rem;background:#00000010;border-radius:6px}
+.cyl.blank{opacity:.72}
+.cyl .face svg{display:block;width:100%}
+.cyl .said p{margin:.15rem 0 .2rem}
+.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media (max-width:460px){.cyl{grid-template-columns:62px 1fr}}

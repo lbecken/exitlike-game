@@ -83,7 +83,7 @@ GAME.cases.night = {
       { id: 'pike', name: 'Dr Aubrey Pike', room: 4, job: 'deputy of the expedition', says: 'Eight plates in five minutes, and my hands shaking the whole time. If I had stopped to look at the corona I should have lost half of them.' },
       { id: 'veale', name: 'Mr Thomas Veale', room: 5, job: 'instrument maker', says: 'I stood at the drive and nudged her every ninety seconds, as I have done at four eclipses. The band will show it.' },
       { id: 'lowe', name: 'Miss Hester Lowe', room: 6, job: 'the count, and the photometer', says: 'I counted aloud from the first second to the last. Five of them answered me by name. I could not have walked ten paces without the whole camp hearing me stop.' }],
-    proofs: { tape: 'The wireless tape', drum: 'The photometer drum', count: 'Miss Lowe’s count book', plan: 'The camp plan', pikelog: 'Dr Pike’s exposure log', maker: 'The maker’s card', plates: 'The eight plates', boxes: 'The plate boxes', cable: 'The cable from Greenwich', harcourt: 'Sir Edward’s pocket book', others: 'What the other five instruments wrote' },
+    proofs: { tape: 'The wireless tape', drum: 'The photometer drum', count: 'Miss Lowe’s count book', plan: 'The camp plan', pikelog: 'Dr Pike’s exposure log', maker: 'The maker’s card', plates: 'The eight plates', boxes: 'The plate boxes', cable: 'The cable from Greenwich', harcourt: 'Sir Edward’s pocket book' },
     note: 'Eight of you on the island: Sir Edward, these six, and yourself. The crew of the Carnation were aboard her, eleven miles off, and the Portuguese keeper and his wife were at the light on the point, which is four miles away and a cliff besides.'
   }
 };

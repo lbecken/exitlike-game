@@ -80,3 +80,9 @@ dialog{max-width:560px;width:calc(100% - 32px);max-height:88vh;overflow:auto;bor
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.who{margin-left:0}}
 @media(max-width:480px){.signs{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* a button that is making a sound */
+.btn.playing{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.listen{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 .2rem}
+.listen .btn{padding:.35rem .8rem;font-size:.95rem}
+.listen .ears{font-size:.86rem;opacity:.75}
