@@ -57,17 +57,18 @@ ART.add({
     + table(['', 'For', ''], d.rows.map(r => [r[0], r[1], `<b>${r[2]}</b>`]))
     + `<p class="total">Total for the week <b>${d.total}</b></p><p>${d.foot}</p></div>`,
 
-  /* the back of the house: what opens into what */
-  house: d => { const W = 540, n = d.rooms.length, bw = 150, bh = 34;
-    const pos = i => [40 + (i % 2) * 220, 24 + Math.floor(i / 2) * 58];
+  /* the back of the house: what opens into what. One column of rooms, and the doors looped out to the right. */
+  house: d => { const bw = 184, bh = 36, gap = 16, x0 = 14, W = 520;
+    const y = i => 14 + i * (bh + gap), mid = i => y(i) + bh / 2;
     let s = '';
-    d.doors.forEach(([a, b, lab]) => { const [ax, ay] = pos(a), [bx, by] = pos(b);
-      s += `<path d="M${ax + bw / 2} ${ay + bh}C${ax + bw / 2} ${ay + bh + 20} ${bx + bw / 2} ${by - 20} ${bx + bw / 2} ${by}" fill="none" stroke="#8c1c13" stroke-width="1.6"/>`
-        + T((ax + bx) / 2 + bw / 2 + 14, (ay + by) / 2 + bh / 2 + 4, lab, 'start', 11, 600).replace('<text', '<text fill="#8c1c13"') });
-    d.rooms.forEach(([name], i) => { const [px, py] = pos(i);
-      s += `<rect x="${px}" y="${py}" width="${bw}" height="${bh}" rx="4" fill="#efe7d2" stroke="#3a2f23"/>` + T(px + bw / 2, py + 22, name, 'middle', 12, 700) });
-    return note(d) + `<div class="scroll"><svg class="plan" viewBox="0 0 ${W} ${24 + Math.ceil(n / 2) * 58 + 20}" role="img" aria-label="A plan of the rooms behind the prompt side and the doors between them: ${d.doors.map(([a, b, l]) => d.rooms[a][0] + ' to ' + d.rooms[b][0] + ', ' + l).join('; ')}.">
-      <rect width="${W}" height="${24 + Math.ceil(n / 2) * 58 + 20}" fill="#fbfaf3"/>${s}</svg></div>`;
+    d.doors.forEach(([a, b, lab], k) => { const out = x0 + bw + 14 + k * 16, top = Math.min(mid(a), mid(b)), bot = Math.max(mid(a), mid(b));
+      s += `<path d="M${x0 + bw} ${mid(a)}H${out}V${mid(b)}H${x0 + bw}" fill="none" stroke="#8c1c13" stroke-width="1.5"/>`
+        + `<circle cx="${out}" cy="${(top + bot) / 2}" r="3" fill="#8c1c13"/>`
+        + T(x0 + bw + 14 + 3 * 16 + 14, (top + bot) / 2 + 4 + (k % 2 ? 0 : 0), lab, 'start', 12, 600).replace('<text', '<text fill="#8c1c13"') });
+    d.rooms.forEach(([name], i) => { s += `<rect x="${x0}" y="${y(i)}" width="${bw}" height="${bh}" rx="4" fill="#efe7d2" stroke="#3a2f23"/>` + T(x0 + bw / 2, y(i) + 23, name, 'middle', 12, 700) });
+    const H = y(d.rooms.length - 1) + bh + 14;
+    return note(d) + `<div class="scroll"><svg class="plan" viewBox="0 0 ${W} ${H}" role="img" aria-label="A plan of the rooms behind the prompt side and the doors between them: ${d.doors.map(([a, b, l]) => d.rooms[a][0] + ' to ' + d.rooms[b][0] + ', ' + l).join('; ')}.">
+      <rect width="${W}" height="${H}" fill="#fbfaf3"/>${s}</svg></div>`;
   }
 });
 

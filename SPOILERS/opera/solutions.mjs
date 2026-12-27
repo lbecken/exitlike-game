@@ -69,7 +69,7 @@ export default {
       'Mme Carvalho’s turn began at 10 h 24; her voice stops at a hundred and eighty-eight seconds. M. Ozanne took the instrument at the Cercle at 10 h 25; his door is at a hundred and seventy-three seconds.',
       'The voice stops at 10 h 27 m 08 s. The door is latched at 10 h 27 m 53 s. If you doubt the alignment, their two curtains should fall at the same second — and they do.'],
     solution: 'The voice stops at 10 h 27 m 08 s and the door is latched at 10 h 27 m 53 s: forty-five seconds. The two traces check each other at the curtain, which both of them put at 10 h 28 m 36 s. The answer is 045.',
-    fact: 'Forty-five seconds after the singing stopped, the only door that opens off the prompt-side wing was pulled to and latched. Beyond it is the corridor, and off the corridor are the arms room and the administration.',
+    fact: 'Forty-five seconds after the singing stopped, the only door that opens off the prompt-side wing was pulled to and latched: somebody was standing in that wing, and went out of it before the curtain. Beyond the door is the corridor, and off the corridor are the arms room and the administration.',
     near: { '173': 'That is M. Ozanne’s own mark, counted from his own start.', '188': 'That is Mme Carvalho’s own mark, counted from hers.', '015': 'You have taken their two starts as the same minute.', '105': 'That is the gap between the two curtains, which is nothing at all — they fall together.', '060': 'Close. Both turns are on the table, and they do not begin together.' } }
   },
   stages: {
@@ -87,10 +87,10 @@ export default {
   others: [
     ['prache', 'He held it, and he did not know. The blade was changed on the rack before the issue, inside a locked room, and he has no key to it.'],
     ['reuilly', 'She knelt and took a dead hand and sang over it. The wax has her voice through the whole of it.'],
-    ['crest', 'He sang the page, and that is all he did. He signed in at five past ten, twenty-five minutes after the arms room was locked.'],
+    ['crest', 'He sang the page, and that is all he did. He signed in at five past ten, twenty-five minutes after the arms room was locked, and it was his own hand on the latch of the wing door, going out, forty-five seconds after he stopped.'],
     ['gombault', 'He issued two heavy blades and wrote them down. The key has not been his since Monday, and he has had to ask for his own room all week.'],
     ['dancourt', 'Four bells, at bars 100, 215, 274 and 280, three feet from the left-hand mouthpiece. The wire heard every one of them and he never left the corner.'],
-    ['lebas', 'The only key to the arms room, signed out on the Monday and not given back. Eighty francs of applause ordered the day before, charged to his own cabinet. And a door latched behind the wing, forty-five seconds after the singing stopped, that leads to nowhere but his corridor.']],
+    ['lebas', 'The only key to the arms room, signed out on the Monday and not given back, which is the one hand that could change a blade on the rack. And eighty francs of applause ordered the day before, charged to his own cabinet: four minutes bought on the Wednesday to cover a silence that had not happened yet.']],
   teaser: 'The Compagnie paid M. Ozanne his refund in the end, and the line came out of the Salle Fontanes in June.',
     right: 'You named Casimir Lebas, and you were right.',
     wrong: 'You named the wrong person. Hector Valbonne was killed by Casimir Lebas, the administrateur of the house.'
